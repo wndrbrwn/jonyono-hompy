@@ -1540,6 +1540,10 @@ const MANHOLE=20.6,PIPE=[24,27,29,31,34,36,39,41],loop$=[],ring$=[0,0,0,0,0,0,0,
 const pipeAt=i=>P(.75+i*.65,.25,16+i*4.5);
 function strum(i){const q=pos()*4,s=Math.round(q);clang(i,now(),.5);if(loop$.length>=40)loop$.shift();loop$.push({i,q:((s%32)+32)%32,from:s+8,n:LIFE})}
 function clang(i,t,v){ring$[i]=1;if(!on||!A)return;const f=hz(PIPE[i]);tone('sine',f,t,v,1.5,A.cave);tone('sine',f*2.76,t,v*.3,.5,A.cave);tone('sine',f*5.4,t,v*.12,.16,A.cave);tone('triangle',f/2,t,v*.25,.7,A.cave)}
+/* 여섯 마리가 모였을 때의 가락을 외웠다가 화장실 구멍에서 흥얼거린다. 가까이 가면 들린다 */
+let hum='';const okHum=v=>typeof v==='string'&&v.length>1&&v.length<49&&v.length%2===0&&/^([0-9A-V][0-7])+$/.test(v);
+function learn(){const v=[...new Set(loop$.map(v=>B64[v.q]+v.i))].slice(-24).join('');if(v&&v!==hum)hum=v}
+function humming(s,t){if((s>>5)%4||odds.k==='dark'||rat.on||!on||!A)return;const k=clamp(1-Math.hypot(me.a-.4,me.b-3.3)/4),q=B64[s%32];if(k<=0)return;for(let i=0;i<hum.length;i+=2)if(hum[i]===q){const f=hz(PIPE[+hum[i+1]]+36);tone('triangle',f,t,.05*k,.13,A.master);tone('sine',f*1.006,t+.015,.035*k,.16,A.master)}}
 function dripping(s,t){for(let k=loop$.length-1;k>=0;k--){const v=loop$[k];if(v.q!==s%32||s<v.from)continue;clang(v.i,t,.42*v.n/LIFE);if(--v.n<=0)loop$.splice(k,1)}}
 function sewer(s,here,dt){
   const S=[{l:'#3a3024',r:'#463a2b',j:'#241d15',f:'#4f4a3c',w:'#2f4a2c',w2:'#6f8a4a',p:['#8a5a34','#b07a48','#5a3820'],e:'#1c1813',o:'#ff5a00'},{l:'#191919',r:'#212121',j:'#0c0c0c',f:'#2c2c2c',w:'#0a2a5a',w2:'#0a6cff',p:['#c9c9c4','#f4f4f0','#8a8a86'],e:'#333333',o:'#ff5a00'},{l:'#e84e00',r:'#ff6a14',j:'#111111',f:'#ff5a00',w:'#111111',w2:'#ffffff',p:['#e2e2de','#ffffff','#111111'],e:'#ffffff',o:'#111111'}][s],h=ROW*Zt,still=calm.matches,t=still?0:performance.now()/1000;
@@ -1562,6 +1566,7 @@ function sewer(s,here,dt){
   /* 쥐 합창단 */
   const want=Math.min(6,Math.floor(loop$.length/2));choir=still?want:choir+clamp(want-choir,-dt*1.4,dt*1.4);const who=[];
   for(let i=0;i<Math.ceil(choir);i++){const k=clamp(choir-i),a=lerp(.2,1.2+i*.78,k),b=2.95+(i%2)*.32;who.push([a+b,()=>{const [u,v]=P(a,b),x=Math.round(u),y=Math.round(v)-(still?0:k<1?Math.floor(t*14)%2:(beat+i)%2?Math.round(kick*3):0);oval(x,Math.round(v),5,2,'#00000040');RAT.forEach((q,j)=>[...q].forEach((c,m)=>{if(c!=='.'){g.fillStyle={k:'#111111',g:'#8a8580',w:'#ffffff',p:'#f0a58a'}[c];g.fillRect(x+m-5,y+j-5,1,1)}}))}])}
+  if(here&&choir>=6)learn();
   if(here&&choir>=6&&!gifted){gifted=true;const n=nest+2;nest=0;earn(n);cheer=1.4;prize='nut';note(L('gift')(n),4000)}
   if(here)who.push([me.a+me.b,stand]);who.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());
 }
@@ -1669,9 +1674,9 @@ $$('[data-g]').forEach(b=>b.addEventListener('click',()=>{const s=b.querySelecto
 
 /* 방문 수와 도토리: 이 브라우저 것만 센다 */
 let acorns=0;
-function save(){try{const v=JSON.parse(localStorage.getItem('hompy')||'{}');v.d=acorns;v.l=lang;v.o=own;v.h=best;v.r={...drum,...kept};v.w=tile;v.f=face;v.g=PAL.map(p=>p.n);v.q=[box$.n,box$.c];v.c=reel;v.e=[odd,nest];v.y=[fm.f,fm.paid];v.z=cat.n;if(okSteps(steps.now)&&new Set(steps.now.match(/../g)).size>5)v.p=steps.now;if(mist.n>12)v.i=mistOut();localStorage.setItem('hompy',JSON.stringify(v))}catch(e){}}
+function save(){try{const v=JSON.parse(localStorage.getItem('hompy')||'{}');v.d=acorns;v.l=lang;v.o=own;v.h=best;v.r={...drum,...kept};v.w=tile;v.f=face;v.g=PAL.map(p=>p.n);v.q=[box$.n,box$.c];v.c=reel;v.e=[odd,nest];v.y=[fm.f,fm.paid];v.z=cat.n;if(okSteps(steps.now)&&new Set(steps.now.match(/../g)).size>5)v.p=steps.now;if(mist.n>12)v.i=mistOut();if(hum)v.j=hum;localStorage.setItem('hompy',JSON.stringify(v))}catch(e){}}
 try{const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'),v=JSON.parse(localStorage.getItem('hompy')||'{}');
-  v.n=(v.n|0)+1;v.t=v.k===k?(v.t|0)+1:1;v.k=k;localStorage.setItem('hompy',JSON.stringify(v));$('#today').textContent=v.t;$('#total').textContent=v.n;if(v.n===1)tour=0;acorns=v.d|0;for(const t of ITEMS)if(v.o&&t.id in v.o)own[t.id]=v.o[t.id]?1:0;best=[0,1].map(i=>v.h?.[i]|0);if(okTile(v.w))tile=v.w;if(Array.isArray(v.g))PAL.forEach((p,i)=>p.n=clamp(v.g[i]|0,0,99));if(Array.isArray(v.q)){box$.n=clamp(v.q[0]|0,0,40);box$.c=clamp(v.q[1]|0,0,4)}if(okReel(v.c))reel=v.c;if(Array.isArray(v.e)){if(ODD.includes(v.e[0]))odd=v.e[0];nest=clamp(v.e[1]|0,0,40);if(odd)portrait()}cat.n=clamp(v.z|0,0,3);if(okSteps(v.p))steps.old=v.p;if(okMist(v.i))mistIn(v.i);if(Array.isArray(v.y)){if(num(v.y[0],FM[1])&&v.y[0]>=FM[0])fm.f=v.y[0];fm.paid=v.y[1]|0}if(okFace(v.f)){face=v.f;portrait()}if(v.r){drum.kit=v.r.kit?1:0;drum.on=!!v.r.on;drum.bpm=clamp(v.r.bpm|0||126,90,180);drum.cut=Number.isFinite(v.r.cut)?clamp(v.r.cut,0,100):100;if(Array.isArray(v.r.off))drum.off=[0,1,2,3].map(i=>v.r.off[i]?1:0);if(v.r.p?.length===4&&v.r.p.every((q,i)=>typeof q==='string'&&(i<3?/^[01]{16}$/:/^[0-3]{16}$/).test(q)))drum.p=[...v.r.p]}$('#acorns').textContent=acorns}catch(e){}
+  v.n=(v.n|0)+1;v.t=v.k===k?(v.t|0)+1:1;v.k=k;localStorage.setItem('hompy',JSON.stringify(v));$('#today').textContent=v.t;$('#total').textContent=v.n;if(v.n===1)tour=0;acorns=v.d|0;for(const t of ITEMS)if(v.o&&t.id in v.o)own[t.id]=v.o[t.id]?1:0;best=[0,1].map(i=>v.h?.[i]|0);if(okTile(v.w))tile=v.w;if(Array.isArray(v.g))PAL.forEach((p,i)=>p.n=clamp(v.g[i]|0,0,99));if(Array.isArray(v.q)){box$.n=clamp(v.q[0]|0,0,40);box$.c=clamp(v.q[1]|0,0,4)}if(okReel(v.c))reel=v.c;if(Array.isArray(v.e)){if(ODD.includes(v.e[0]))odd=v.e[0];nest=clamp(v.e[1]|0,0,40);if(odd)portrait()}cat.n=clamp(v.z|0,0,3);if(okSteps(v.p))steps.old=v.p;if(okMist(v.i))mistIn(v.i);if(okHum(v.j))hum=v.j;if(Array.isArray(v.y)){if(num(v.y[0],FM[1])&&v.y[0]>=FM[0])fm.f=v.y[0];fm.paid=v.y[1]|0}if(okFace(v.f)){face=v.f;portrait()}if(v.r){drum.kit=v.r.kit?1:0;drum.on=!!v.r.on;drum.bpm=clamp(v.r.bpm|0||126,90,180);drum.cut=Number.isFinite(v.r.cut)?clamp(v.r.cut,0,100):100;if(Array.isArray(v.r.off))drum.off=[0,1,2,3].map(i=>v.r.off[i]?1:0);if(v.r.p?.length===4&&v.r.p.every((q,i)=>typeof q==='string'&&(i<3?/^[01]{16}$/:/^[0-3]{16}$/).test(q)))drum.p=[...v.r.p]}$('#acorns').textContent=acorns}catch(e){}
 
 /* ---------- 소리: BGM에 파일이 없으면 합성음 ---------- */
 let A=null,on=false;
@@ -1741,7 +1746,7 @@ const resync=()=>{next=now()+.05;queue=[];};
 const bpm=()=>(tuned()?channel().bpm():drumming()?deck().bpm:BGM[mood].bpm||124)*(1-tipsy*.05); /* 취하면 늘어진다 */
 function tick(){
   const t=now(); if(next<t-.25)next=t;
-  while(next<t+.1){if(on&&!real())play(step,next);if(step%4===0)queue.push(next);if(step%16===0)bar();if(scene===9)dripping(step,next);next+=60/bpm()/4;step++}
+  while(next<t+.1){if(on&&!real())play(step,next);if(step%4===0)queue.push(next);if(step%16===0)bar();if(scene===9)dripping(step,next);if(scene===0&&mood!==3&&hum)humming(step,next);next+=60/bpm()/4;step++}
   while(queue.length&&queue[0]<=t){queue.shift();beat++;if(tuned()?clarity()>.4&&channel().beat:x<4.6)kick=1}
 }
 let last=0,took=false;
