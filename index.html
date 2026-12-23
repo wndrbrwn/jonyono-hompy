@@ -86,6 +86,7 @@ a#say{background:var(--o);color:#fff;padding:10px 14px}
 #kit .reels{display:grid;grid-template-columns:repeat(3,minmax(0,96px))}#kit .reels button{padding:0}#kit [aria-disabled=true]{opacity:.35}
 #kit .how{font-size:13px;color:#555;word-break:keep-all}
 #kit .mosaic{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:2px}
+#home .asleep button{pointer-events:none}
 #mini.neg{filter:invert(1)}
 #kit .strip{width:min(100%,520px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--k);padding:4px}#kit .strip button{padding:0;border:0;min-width:0;line-height:0}#kit .strip canvas{width:100%;image-rendering:pixelated;display:block}#kit .strip [aria-pressed=true]{box-shadow:0 0 0 4px var(--o)}#kit .strip button:focus-visible{outline:3px solid var(--o);outline-offset:1px}#kit .strip :disabled{cursor:default}
 /* 뒤집힌 홈피: 틀이 어둡다 */
@@ -625,7 +626,7 @@ function draw(t,dt){
   sweep(dt);touring(dt);
   fruiting(dt);if(panel){calling(dt);lampAt();racing(dt);shooting(dt);tuning();watching(dt);darting(dt);gazing(dt);hoist(dt);pooling(dt);spying(dt);if(scene===4&&panel==='drum'){gigging(dt);const w=$('#where'),h=L('panel').drum+(gig?' · '+L('gigon')(Math.ceil(gig.left),heads()):over?' · '+over:'');if(w.textContent!==h)w.textContent=h}const f=$('.floor');if(f){rave(was,true);f.getContext('2d').drawImage(cv,0,-62)}return}
   if(scene===0&&cam===0&&mood!==3)knocking(dt);if(mood!==3){eating(dt);raiding(dt)}if(scene===4)crew(dt);if(scene===2)party=Math.max(0,party-dt);if(mood!==3)meeting(dt);if(guest&&(guest.t+=dt)>7&&scene!==7)guest=null;beach(dt);angling(dt);ratting(dt);prowl(dt);treading(dt);pulled=Math.max(0,pulled-dt);if(flip())sunT+=dt;
-  drinking(dt);if(me.lie>0)me.lie-=dt;
+  if(napping(dt))return;drinking(dt);if(me.lie>0)me.lie-=dt;
   if(dive>=0){dive+=dt/1.15;if(dive>=1){if(scene===6){dive=-1;home()}else sink()}}
   if(mood===3)swimming(dt);else{walk(dt);cheer=Math.max(0,cheer-dt);if(nut>=0)nut+=dt;if(plop>0&&(plop-=dt)<=0)nut=0}
   const to=mood===3?1:0;flood=calm.matches?to:clamp(flood+(to>flood?dt*1.4:-dt*1.8));
@@ -1698,6 +1699,28 @@ function warble(X,Y,first){
 }
 function hushed(){if(!ther.on)return;ther.on=false;if(!ther.o)return;const t=A.c.currentTime;ther.v.gain.setTargetAtTime(0,t,.09);ther.o.forEach(o=>o.stop(t+.7));ther.o=ther.v=null}
 
+/* ---------- 잠: 화장실이나 바에서 80초쯤 가만히 있으면 누워서 꿈을 꾼다. 화면을 조금 키워 자기 위에 다시 그리는 것을 되풀이한다. 누르면 깬다 ---------- */
+const nap={idle:0,t:0,acc:0,x:140,y:98,f:null,b:null,s:null,paid:false},REM=[2,'man','N',8,'G',1,'S',7,'murk',6,'C',4,'B',0],DYES=['#ff5a00','#0a2458','#1f6b3c','#111111','#ffd23a','#7a2b00'];
+function napping(dt){
+  const v=nap;if((scene!==0&&scene!==1)||cam!==scene||mood===3||panel||arcade||busy()||me.path.length||odds.k==='dark'){v.idle=0;if(v.t)awake();return false}
+  v.idle+=dt;if(v.idle>76&&me.lie<=0)me.lie=1e9;if(calm.matches||v.idle<80)return false;
+  if(!v.t){if(!v.f)[v.f,v.b,v.s]=[0,0,0].map(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c});v.f.getContext('2d').drawImage(cv,0,0);v.x=140;v.y=98;v.acc=0;room$.classList.add('asleep');hush()}
+  v.t+=dt;v.acc=Math.min(v.acc+dt,.1);while(v.acc>=1/30){v.acc-=1/30;rem(v)}
+  g.drawImage(v.f,0,0);man(140+Math.sin(v.t*.5)*18,104+Math.cos(v.t*.37)*12,0,v.t*.35);return true;
+}
+function rem(v){
+  const T=v.t,q=v.f.getContext('2d'),b=v.b.getContext('2d'),i=Math.floor(T/5),k=REM[i%REM.length],u=T%5/5,z=1.022+kick*.022,X=lerp(140,v.x,.6),Y=lerp(98,v.y,.6);
+  b.drawImage(v.f,0,0);q.save();q.imageSmoothingEnabled=false;q.translate(X,Y);q.rotate(Math.sin(T*.13)*.022);q.scale(z,z);q.translate(-X,-Y);q.drawImage(v.b,0,0);q.restore();
+  q.globalAlpha=.03;q.fillStyle=DYES[i%DYES.length];q.fillRect(0,0,W,H);q.globalAlpha=1;
+  const a=T*.7,px=X+Math.cos(a)*46,py=Y+Math.sin(a*1.3)*30,grow=Math.sin(u*Math.PI),keep=g;if(grow<.08)return;
+  if(typeof k==='number'){const s=v.s.getContext('2d');g=s;try{g.save();feed(k)}finally{g.restore();g=keep}const w=grow*(.3+kick*.05);q.save();q.imageSmoothingEnabled=false;q.translate(px,py);q.rotate(Math.sin(a)*.5);q.scale(w,w);q.drawImage(v.s,-140,-98);q.restore()}
+  else{g=q;try{g.save();g.translate(Math.round(px),Math.round(py));const w=grow*(k.length>1?1.6:3.4)*(1+kick*.2);g.rotate(Math.sin(a)*.6);g.scale(w,w);g.imageSmoothingEnabled=false;
+    if(k==='man')g.drawImage(sprite(1,false,false),-10,-18);else if(k==='murk'){g.drawImage(murk(),-10,-18);g.fillStyle='#ffffff';g.fillRect(-3,-3,1,1);g.fillRect(2,-3,1,1)}else token(k,0,0,1)}finally{g.restore();g=keep}}
+}
+function awake(){const v=nap,long=v.t>40;if(me.lie>9)me.lie=.7;v.idle=0;if(!v.t)return;v.t=0;room$.classList.remove('asleep');if(long&&!v.paid&&mood!==3){v.paid=true;me.lie=0;earn(1);cheer=2.2;prize='nut'}}
+['pointerdown','keydown'].forEach(k=>addEventListener(k,e=>{const was$=nap.t>0;awake();if(was$&&(k==='keydown'?!['Tab','Shift','Control','Alt','Meta'].includes(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey:room$.contains(e.target))){e.preventDefault();e.stopPropagation()}},true));
+addEventListener('pointermove',e=>{if(!nap.t){if(me.lie>9)me.lie=.7;nap.idle=0;return}const b=cv.getBoundingClientRect();nap.x=clamp((e.clientX-b.left)/b.width*W,0,W);nap.y=clamp((e.clientY-b.top)/b.height*H,0,H)},true);
+
 /* ---------- 과일 기계: 잡기와 밀기는 줄 때만 쓴다. 발로 차면 릴 하나가 한 칸 돈다. 자꾸 차면 꺼진다. 배당은 다 잘 써야 92%쯤 돌아온다 ---------- */
 const STRIP=['SBCGSN8BSC','BSC8SGBNCS','CSBNSCG8SB'],WORTH={N:25,8:12,B:6,C:5,S:3},FM$={at:[0,3,5],off:[0,0,0],stop:[0,0,0],t:9,hold:[0,0,0],can:false,nudge:0,tilt:0,dead:0,shake:0,done:true,held:false,paid:true,win:0,msg:'',gull:0,clunk:3};
 const face$=(r,k=0)=>STRIP[r][((FM$.at[r]+k)%10+10)%10],trio=()=>face$(0)===face$(1)&&face$(1)===face$(2)?face$(0):'';
@@ -2039,7 +2062,7 @@ function tuning(){ /* 눈금판 */
 const TV={ch:1,t:0,snow:0,wait:0},FEED=[0,1,2,4,5,7,8];
 function telly(e){
   const c=document.createElement('canvas'),b=document.createElement('div'),n=document.createElement('span');c.width=W;c.height=H;c.className='track';c.setAttribute('aria-hidden','true');b.className='bar';n.setAttribute('aria-live','polite');
-  const turn=d=>{TV.ch=(TV.ch-1+d+9)%9+1;TV.t=0;TV.snow=.35;TV.wait=0;n.textContent=L('chan')(TV.ch);if(on&&A)noise(A.c.currentTime,.12,.3,1200)},key=(t,l,d)=>{const k=document.createElement('button');k.textContent=t;k.setAttribute('aria-label',L(l));k.addEventListener('click',()=>turn(d));return k};
+  const turn=d=>{TV.ch=(TV.ch+d+9)%10+1;TV.t=0;TV.snow=.35;TV.wait=0;n.textContent=L('chan')(TV.ch);if(on&&A)noise(A.c.currentTime,.12,.3,1200)},key=(t,l,d)=>{const k=document.createElement('button');k.textContent=t;k.setAttribute('aria-label',L(l));k.addEventListener('click',()=>turn(d));return k};
   n.textContent=L('chan')(TV.ch);b.append(key('-','chdn',-1),n,key('+','chup',1));e.append(c,b);TV.t=0;TV.wait=0;watching(0);
 }
 function feed(n){ /* 방 그리는 함수를 그대로 쓰고, 빌려 쓴 값은 돌려놓는다 */
@@ -2047,11 +2070,11 @@ function feed(n){ /* 방 그리는 함수를 그대로 쓰고, 빌려 쓴 값은
   try{
     if(n===0){room(was);toilet(was);decor(false);if(cat.n>2)lodger();if(okSteps(steps.old))former(undefined,TV.t%(steps.old.length/4));if(TV.t>14){murk();const [u,v]=P(me.a-.9,me.b-.9);oval(u,v,8,3,'#00000050');g.drawImage(shade,Math.round(u)-10,Math.round(v)-33);g.fillStyle='#ffffff';g.fillRect(Math.round(u)-3,Math.round(v)-18,1,1);g.fillRect(Math.round(u)+2,Math.round(v)-18,1,1)}stand();decor(true);return}
     scene=n;
-    if(n===1){pub(was);SEAT.forEach(seat);table$()}
+    if(n===1){pub(was);SEAT.forEach(seat);bandit();table$()}
     else if(n===2){me.a=ca=5+Math.sin(t*.12)*9;me.b=1;street(was,false);const [x,y]=eye(),who=[];g.save();g.translate(x,y);pals(who);who.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());g.restore()}
     else if(n===4)rave(was,false);
     else if(n===5){wash(was,false);if(!four()){g.globalAlpha=.78;g.fillStyle='#060a10';g.fillRect(0,0,W,H);g.globalAlpha=1}}
-    else if(n===7)shore(was,false);else if(n===8)roof(was,false,0);else sunny(true);
+    else if(n===7)shore(was,false);else if(n===8)roof(was,false,0);else if(n===11)seabed(was,false,0);else sunny(true);
   }finally{[scene,ca,hot,me.a,me.b]=old}
 }
 function card$(){ /* 화면 조정 */
@@ -2062,7 +2085,7 @@ function watching(dt){
   const keep=g,t=still?0:performance.now()/1000;g=c.getContext('2d');g.save();
   try{
     if(v.snow&&!still){for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const q=Math.floor(Math.random()*4);g.fillStyle=['#111111','#4a4a48','#a8a8a2','#f4f4f0'][q];g.fillRect(x,y,4,4)}}
-    else if(v.ch===8)card$();else feed(v.ch===9?6:FEED[v.ch-1]);
+    else if(v.ch===8)card$();else feed(v.ch>8?[6,11][v.ch-9]:FEED[v.ch-1]);
     if(v.ch<8&&!v.snow){g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.globalAlpha=.8;g.fillRect(0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='screen';g.fillStyle='#1e2a2c';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;
       const d=new Date();sign([d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':'),W-66,H-18,2,0,'#ffffff')}
     g.fillStyle='#000000';g.globalAlpha=.16;for(let y=0;y<H;y+=2)g.fillRect(0,y,W,1);if(!still){g.globalAlpha=.1;g.fillStyle='#ffffff';g.fillRect(0,(t*34)%(H+40)-40,W,26)}g.globalAlpha=1;sign(String(v.ch),10,10,5,0,v.ch>7?'#111111':'#ffffff');
