@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jonyono 미니홈피</title>
-<meta name="claude:search" content="2000년대 미니홈피 형식의 개인 음악·게임 사이트. 낡은 화장실, 바, 비 오는 거리, 창고 파티가 픽셀 미니룸으로 이어진다. 변기에 뛰어들어 심해까지 내려가 도토리를 건지고, 오락기 게임을 하고, 가게에서 옷과 가구를 산다. 16칸 드럼머신으로 창고 세트를 틀고, 공중전화 번호를 누르고, 2층 버스를 타고, 화장실 벽에 낙서하고, 달팽이 경주에 도토리를 걸고, 증명사진을 찍어 프로필에 건다. 연말에는 눈이 온다. 한국어와 영어. Cyworld minihompy style, pixel art, isometric rooms, drum machine, techno, gabber, ambient.">
+<meta name="claude:search" content="2000년대 미니홈피 형식의 개인 음악·게임 사이트. 낡은 화장실, 바, 비 오는 거리, 창고 파티가 픽셀 미니룸으로 이어진다. 변기에 뛰어들어 심해까지 내려가 도토리를 건지고, 오락기 게임을 하고, 가게에서 옷과 가구를 산다. 16칸 드럼머신으로 창고 세트를 틀고 테이프에 녹음하고, 공중전화 번호를 누르고, 2층 버스를 타고, 화장실 벽에 낙서하고, 달팽이 경주에 도토리를 걸고, 증명사진을 찍어 프로필에 건다. 연말에는 눈이 온다. 한국어와 영어. Cyworld minihompy style, pixel art, isometric rooms, drum machine, techno, gabber, ambient.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
 /* 주황, 흰색, 검정. 색은 이 셋과 바다의 파랑뿐이다. */
@@ -71,7 +71,7 @@ a#say{background:var(--o);color:#fff;padding:10px 14px}
 #kit .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}#kit p{margin:0;min-height:1.4em;text-align:center;word-break:keep-all}
 #kit .row{width:100%;display:grid;grid-template-columns:52px repeat(16,minmax(0,1fr));gap:3px;align-items:center}
 #kit .row button{min-width:0;padding:0;background:#f1f1ee}#kit .row button:not(.mute):nth-child(4n+2){border-left-width:3px}
-#kit .row [data-v="1"]{background:var(--k)}#kit .row:nth-child(4) [data-v="1"]{background:linear-gradient(0deg,var(--o) 33%,#f1f1ee 0)}#kit .row [data-v="2"]{background:linear-gradient(0deg,var(--o) 66%,#f1f1ee 0)}#kit .row [data-v="3"]{background:var(--o)}
+#kit .row [data-v="1"]{background:var(--k)}#kit .r3 [data-v="1"]{background:linear-gradient(0deg,var(--o) 33%,#f1f1ee 0)}#kit .row [data-v="2"]{background:linear-gradient(0deg,var(--o) 66%,#f1f1ee 0)}#kit .row [data-v="3"]{background:var(--o)}
 #kit .row .now{box-shadow:inset 0 0 0 3px #0a6cff}
 #kit .row .mute{padding:0;background:#fff;border-color:transparent;text-align:left}#kit .row .mute[aria-pressed=true]{color:#767672;text-decoration:line-through}
 #kit [aria-pressed=true]:not(.ink):not(.mute){background:var(--k);color:#fff}#kit .mute[aria-pressed=true]~button{opacity:.3}#kit label{white-space:nowrap;display:flex;align-items:center;gap:10px;width:min(100%,420px)}#kit input{accent-color:var(--o);font:inherit;width:100%;min-height:44px}#kit input[readonly]{border:1px solid var(--k);padding:0 10px;font-size:16px}#kit input:focus-visible{outline:3px solid var(--o)}
@@ -79,6 +79,7 @@ a#say{background:var(--o);color:#fff;padding:10px 14px}
 #kit button:disabled{opacity:.35}#kit .strip button:disabled{opacity:1}
 #kit .lcd{width:min(100%,260px);background:var(--k);color:#fff;padding:12px;min-height:48px}#kit .keys{display:grid;grid-template-columns:repeat(3,64px);gap:6px}
 #kit .pad{width:min(100%,384px);cursor:crosshair;border:1px solid var(--k);touch-action:none}#kit .pad:focus-visible{outline:3px solid var(--o)}#kit .ink{padding:0}#kit .ink[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--k)}
+#kit #rec.on{background:var(--o);color:#111}
 #kit .how{font-size:13px;color:#555;word-break:keep-all}
 #kit .mosaic{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:2px}
 #mini.neg{filter:invert(1)}
@@ -128,7 +129,7 @@ a#say{background:var(--o);color:#fff;padding:10px 14px}
     <div class="acorn"><span data-t="nut">도토리</span><span><b id="acorns" aria-live="polite">0</b><span data-t="unit">개</span></span></div>
   </div>
   <div class="pane main">
-    <section id="home" role="tabpanel" aria-labelledby="tab0"><p id="where">화장실</p><button id="quit" data-t="quit" hidden>닫기</button><div class="room"><canvas id="mini" width="280" height="196" role="application" tabindex="0" aria-label="화장실. 방향키로 미니미를 움직인다. 단골 옆에서 스페이스를 누르면 한 잔 산다"></canvas><button id="door" data-a="door" aria-label="문: 바로 나가기"></button><button id="hole" aria-label="변기"></button><button id="wc" data-a="wc" aria-label="문: 화장실로 들어가기" hidden></button><button id="tap" data-a="tap" aria-label="바텐더: 한 잔" hidden></button><button id="arc0" hidden></button><button id="arc1" hidden></button><button id="exit" data-a="exit" aria-label="문: 거리로 나가기" hidden></button><button id="pub" data-a="pub" aria-label="문: 바로 들어가기" hidden></button><button id="shopdoor" data-a="shopdoor" aria-label="문: 도토리 가게로 들어가기" hidden></button><button id="drum" data-a="drumbtn" aria-label="드럼머신" hidden></button><button id="tile" data-a="tilebtn" aria-label="벽: 낙서하기" hidden></button><button id="phone" data-a="phonebtn" aria-label="공중전화" hidden></button><button id="stop" data-a="stopbtn" aria-label="정류장: 버스 타기" hidden></button><button id="late" data-a="latebtn" aria-label="문: 불 켜진 곳으로 들어가기" hidden></button><button id="bell" data-a="bellbtn" aria-label="벨: 내리기" hidden></button><button id="desk" data-a="deskbtn" aria-label="DJ 자리: 드럼머신" hidden></button><button id="out" data-a="outbtn" aria-label="문: 거리로 나가기" hidden></button><button id="washer" data-a="washerbtn" aria-label="멈춘 세탁기" hidden></button><button id="stall" data-a="stallbtn" aria-label="옆 칸: 두드리기" hidden></button><button id="chips" data-a="chipsbtn" aria-label="감자튀김 가게: 도토리 1개" hidden></button><button id="booth" data-a="boothbtn" aria-label="증명사진 부스" hidden></button><button id="bookies" data-a="bookiesbtn" aria-label="마권 가게: 달팽이 경주" hidden></button><p id="note" aria-hidden="true" hidden></p><span id="talk" aria-live="polite"></span></div><p class="hint" data-t="hint">바닥을 누르면 미니미가 걸어간다. 문, 변기, 벽, 옆 칸, 맥주, 오락기, 공중전화, 사진 부스, 정류장도 눌러 본다. 도토리는 거리의 가게들에서 쓴다.</p></section>
+    <section id="home" role="tabpanel" aria-labelledby="tab0"><p id="where">화장실</p><button id="quit" data-t="quit" hidden>닫기</button><div class="room"><canvas id="mini" width="280" height="196" role="application" tabindex="0" aria-label="화장실. 방향키로 미니미를 움직인다. 단골 옆에서 스페이스를 누르면 한 잔 산다"></canvas><button id="door" data-a="door" aria-label="문: 바로 나가기"></button><button id="hole" aria-label="변기"></button><button id="wc" data-a="wc" aria-label="문: 화장실로 들어가기" hidden></button><button id="tap" data-a="tap" aria-label="바텐더: 한 잔" hidden></button><button id="arc0" hidden></button><button id="arc1" hidden></button><button id="exit" data-a="exit" aria-label="문: 거리로 나가기" hidden></button><button id="pub" data-a="pub" aria-label="문: 바로 들어가기" hidden></button><button id="shopdoor" data-a="shopdoor" aria-label="문: 도토리 가게로 들어가기" hidden></button><button id="radio" data-a="radiobtn" aria-label="붐박스: 테이프 틀기" hidden></button><button id="drum" data-a="drumbtn" aria-label="드럼머신" hidden></button><button id="tile" data-a="tilebtn" aria-label="벽: 낙서하기" hidden></button><button id="phone" data-a="phonebtn" aria-label="공중전화" hidden></button><button id="stop" data-a="stopbtn" aria-label="정류장: 버스 타기" hidden></button><button id="late" data-a="latebtn" aria-label="문: 불 켜진 곳으로 들어가기" hidden></button><button id="bell" data-a="bellbtn" aria-label="벨: 내리기" hidden></button><button id="desk" data-a="deskbtn" aria-label="DJ 자리: 드럼머신" hidden></button><button id="out" data-a="outbtn" aria-label="문: 거리로 나가기" hidden></button><button id="washer" data-a="washerbtn" aria-label="멈춘 세탁기" hidden></button><button id="stall" data-a="stallbtn" aria-label="옆 칸: 두드리기" hidden></button><button id="chips" data-a="chipsbtn" aria-label="감자튀김 가게: 도토리 1개" hidden></button><button id="booth" data-a="boothbtn" aria-label="증명사진 부스" hidden></button><button id="bookies" data-a="bookiesbtn" aria-label="마권 가게: 달팽이 경주" hidden></button><p id="note" aria-hidden="true" hidden></p><span id="talk" aria-live="polite"></span></div><p class="hint" data-t="hint">바닥을 누르면 미니미가 걸어간다. 문, 변기, 벽, 옆 칸, 맥주, 오락기, 공중전화, 사진 부스, 정류장도 눌러 본다. 도토리는 거리의 가게들에서 쓴다.</p></section>
     <section id="play" role="tabpanel" aria-labelledby="tab1" hidden><ul class="games">
     </ul></section>
   </div>
@@ -152,7 +153,7 @@ const TEXT={
     drumbtn:'드럼머신',tilebtn:'벽: 낙서하기',phonebtn:'공중전화',stopbtn:'정류장: 버스 타기',latebtn:'문: 불 켜진 곳으로 들어가기',bellbtn:'벨: 내리기',deskbtn:'DJ 자리: 드럼머신',outbtn:'문: 거리로 나가기',washerbtn:'멈춘 세탁기',stallbtn:'옆 칸: 두드리기',chipsbtn:'감자튀김 가게: 도토리 1개',bookiesbtn:'마권 가게: 달팽이 경주',boothbtn:'증명사진 부스',round:'한 잔 샀다.',gig:'세트 시작',gigon:(s,n)=>`${s}초 · ${n}명`,gigend:n=>n?`${n}명이 남았다. 도토리 +${n}`:'아무도 안 남았다.',gighow:'90초. 같은 것만 틀면 나간다. 킥을 뺐다가 다시 넣어 본다.',snap:'찍기',old:'원래 사진',shotn:n=>`${n}번 사진: 프로필에 걸기`,hung:'프로필에 걸었다.',
     flush:'물 내리는 소리만 난다.',empty:'더는 안 나온다.',chips:'감자튀김을 샀다.',still:'아직 남았다.',ate:['다 먹었다.','다 먹었다. 술이 좀 깬다.'],stolen:'갈매기가 채 가다가 바다에 빠뜨렸다.',dodged:'갈매기가 헛짚었다.',follow:'갈매기가 화장실까지 따라왔다.',closed:'오늘은 닫았다.',
     snail:(n,x)=>`${n}번 ×${x}`,race:(n,w)=>`${n}번이 들어왔다. `+(w?`도토리 +${w}`:'날렸다.'),cut:'필터',link:'링크',copied:'복사했다.',copy:'주소를 복사해서 보낸다.',beat:'받은 패턴이 나온다.',press:'재생을 누르면 소리가 난다.',raid:'불이 켜졌다. 문으로!',caught:n=>n?`걸렸다. 도토리 -${n}. 바다에 버려졌다.`:'걸렸다. 뺏길 것도 없다.',fled:'빠져나왔다.',
-    panel:{shop:'도토리 가게',drum:'드럼머신',phone:'공중전화',wall:'화장실 벽',race:'달팽이 경주',photo:'증명사진'},rows:['킥','스네어','햇','애시드'],run:'틀기',stop$:'멈추기',wipe:'지우기',leave:'남기기',pad:'타일 한 장. 방향키로 옮기고 스페이스로 칠한다',inks:['지우개','검정','주황','파랑','초록'],
+    panel:{shop:'도토리 가게',drum:'드럼머신',phone:'공중전화',wall:'화장실 벽',race:'달팽이 경주',photo:'증명사진'},rows:['킥','스네어','햇','애시드'],rows2:['노크','물','잔','갈매기'],kit:'소리',kits:['기계 소리','방 소리'],rec:'녹음',recon:n=>`녹음 멈추기 ${n}`,taped:'테이프에 담았다.',taped0:'테이프에 담았다. 붐박스가 있어야 튼다.',notape:'테이프가 없다.',playing:'테이프가 돌아간다.',radiobtn:'붐박스: 테이프 틀기',run:'틀기',stop$:'멈추기',wipe:'지우기',leave:'남기기',pad:'타일 한 장. 방향키로 옮기고 스페이스로 칠한다',inks:['지우개','검정','주황','파랑','초록'],
     ours:'벽에 남겼다.',mine:'남겼다. 이 브라우저에서만 보인다.',bare:'지웠다.',nobody:'없는 번호다',dialed:[v=>snowing()?(v?'눈이 온다':'눈이 그쳤다'):v?'비가 온다':'비가 그쳤다',v=>v?'버스가 거꾸로 간다':'버스가 똑바로 간다',v=>v?'뒤집혔다':'돌아왔다',v=>v?'안 보인다':'다시 보인다'],
     waiting:'버스를 기다린다.',dive:(m,n)=>`${m}m`+(n?` · 도토리 ${n}개`:''),drown:'숨이 찼다. 주운 게 가라앉았다.',got:v=>`주운 것: ${v}.`,sock:'양말 한 짝뿐이다.'},
   en:{title:'jonyono minihompy',m0:'fine',m1:'hyped',m2:'feral',m3:'blank',nut:'dotori',unit:'',home:'home',games:'games',menu:'menu',
@@ -164,7 +165,7 @@ const TEXT={
     drumbtn:'Drum machine',tilebtn:'Wall: draw on it',phonebtn:'Phone box',stopbtn:'Bus stop: get on',latebtn:'Door with the light on',bellbtn:'Bell: get off',deskbtn:'DJ booth: drum machine',outbtn:'Door to the street',washerbtn:'Stopped washing machine',stallbtn:'Next stall: knock',chipsbtn:'Chip shop: 1 dotori',bookiesbtn:'Bookies: snail race',boothbtn:'Photo booth',round:'Bought a round.',gig:'start set',gigon:(s,n)=>`${s}s · ${n} in`,gigend:n=>n?`${n} stayed. +${n} dotori`:'Nobody stayed.',gighow:'90 seconds. Play the same thing too long and they leave. Drop the kick, then bring it back.',snap:'shoot',old:'old photo',shotn:n=>`Photo ${n}: use as profile`,hung:'Now your profile photo.',
     flush:'Just a flush.',empty:'Nothing left.',chips:'Got chips.',still:'Still got some.',ate:['All gone.','All gone. A bit more sober.'],stolen:'The seagull took them and dropped them in the sea.',dodged:'The seagull missed.',follow:'The seagull followed you to the toilet.',closed:'Closed today.',
     snail:(n,x)=>`No. ${n} ×${x}`,race:(n,w)=>`No. ${n} came in. `+(w?`+${w} dotori`:'Lost it.'),cut:'filter',link:'link',copied:'Copied.',copy:'Copy this address and send it.',beat:'Playing the pattern you were sent.',press:'Press play for sound.',raid:'Lights on. Get to the door!',caught:n=>n?`Caught. -${n} dotori, dumped in the sea.`:'Caught. Nothing to take.',fled:'Got out.',
-    panel:{shop:'dotori shop',drum:'drum machine',phone:'phone box',wall:'toilet wall',race:'snail race',photo:'photo booth'},rows:['kick','snare','hat','acid'],run:'run',stop$:'stop',wipe:'clear',leave:'leave it',pad:'One tile. Move with the arrow keys, paint with space',inks:['eraser','black','orange','blue','green'],
+    panel:{shop:'dotori shop',drum:'drum machine',phone:'phone box',wall:'toilet wall',race:'snail race',photo:'photo booth'},rows:['kick','snare','hat','acid'],rows2:['knock','flush','glass','gull'],kit:'Sounds',kits:['machine','room'],rec:'record',recon:n=>`stop rec ${n}`,taped:'On tape.',taped0:'On tape. You need a boombox to play it.',notape:'No tape.',playing:'The tape is rolling.',radiobtn:'Boombox: play the tape',run:'run',stop$:'stop',wipe:'clear',leave:'leave it',pad:'One tile. Move with the arrow keys, paint with space',inks:['eraser','black','orange','blue','green'],
     ours:'Left on the wall.',mine:'Left. Only this browser can see it.',bare:'Wiped.',nobody:'not in service',dialed:[v=>(snowing()?'snow ':'rain ')+(v?'on':'off'),v=>v?'bus in reverse':'bus going forward',v=>v?'inverted':'back to normal',v=>v?'invisible':'visible again'],
     waiting:'Waiting for the bus.',dive:(m,n)=>`${m}m`+(n?` · ${n} dotori`:''),drown:'Out of breath. It all sank.',got:v=>`Found: ${v}.`,sock:'Just one sock.'}};
 /* 가게 물건. slot이 같으면 하나만 쓴다. room은 화장실에 놓인다 */
@@ -485,8 +486,8 @@ const THING={
   plant:{at:[.42,5.6],w:[0,.8,5.2,6],draw(){box(.2,5.38,0,.45,.45,9,['#3a2a1a',was===2?'#111111':'#ff5a00',was===2?'#2a2a2a':'#d94c00']);const [u,v]=P(.42,5.6,9),X=Math.round(u),Y=Math.round(v),d=was&&!calm.matches?Math.round(kick*2):0;
     [[-1,-20,3,20],[-7,-15,3,8],[-5,-9,5,3],[5,-18,3,9],[2,-11,5,3],[-9,-20,3,6],[8,-22,3,6]].forEach(([x,y,w,h],i)=>{g.fillStyle='#111111';g.fillRect(X+x-1,Y+y-d-1,w+2,h+2)});
     [[-1,-20,3,20],[-7,-15,3,8],[-5,-9,5,3],[5,-18,3,9],[2,-11,5,3],[-9,-20,3,6],[8,-22,3,6]].forEach(([x,y,w,h],i)=>{g.fillStyle=i%2?'#2f7a45':'#1f6b3c';g.fillRect(X+x,Y+y-d,w,h)})}},
-  radio:{at:[5.35,.45],w:[4.7,6,0,.85],draw(){box(4.85,.25,0,1,.4,13,['#4a4a46','#222220','#333330']);const r=on&&!calm.matches&&kick>.5?4:3;[5.08,5.62].forEach(a=>{const [u,v]=P(a,.65,5);oval(u,v,r,r,'#ff5a00');oval(u,v,1,1,'#ffffff')});
-    poly([P(5.1,.65,12),P(5.6,.65,12),P(5.6,.65,10),P(5.1,.65,10)],'#ffffff');const [u,v]=P(4.95,.45,13),[c,d]=P(5.75,.45,13);g.fillStyle='#8a8a86';g.fillRect(Math.round(u),Math.round(v)-5,1,5);g.fillRect(Math.round(c),Math.round(d)-5,1,5);for(let x=u;x<=c;x++)g.fillRect(Math.round(x),Math.round(v+(x-u)/2)-5,1,1)}},
+  radio:{at:[5.35,.45],w:[4.7,6,0,.85],draw(){box(4.85,.25,0,1,.4,13,['#4a4a46','#222220','#333330']);const r=on&&!calm.matches&&kick>.5?4:3,q=spool&&!calm.matches?Math.floor(performance.now()/250)%2:0;[5.08,5.62].forEach(a=>{const [u,v]=P(a,.65,5);oval(u,v,r,r,'#ff5a00');oval(u,v,1,1,'#ffffff')});
+    poly([P(5.1,.65,12),P(5.6,.65,12),P(5.6,.65,10),P(5.1,.65,10)],spool?'#ff5a00':'#ffffff');if(reel)[5.2,5.42].forEach((a,i)=>{const [u,v]=P(a,.65,11);g.fillStyle='#111111';g.fillRect(Math.round(u)+q,Math.round(v),1,1)});const [u,v]=P(4.95,.45,13),[c,d]=P(5.75,.45,13);g.fillStyle='#8a8a86';g.fillRect(Math.round(u),Math.round(v)-5,1,5);g.fillRect(Math.round(c),Math.round(d)-5,1,5);for(let x=u;x<=c;x++)g.fillRect(Math.round(x),Math.round(v+(x-u)/2)-5,1,1)}},
   drum:{at:[3.4,5.5],w:[2.75,4.05,5.15,6],draw(){box(2.85,5.25,0,1.15,.55,11,['#3a2a1a','#24180e','#2e2014']);box(2.92,5.3,11,1,.45,3,['#e2e2de','#8a8a86','#a8a8a2']);
     for(let i=0;i<8;i++){const [u,v]=P(3+i*.11,5.6,14),n=drumming()&&!calm.matches&&beat%8===i;g.fillStyle=n?'#ffffff':i%4?'#111111':'#ff5a00';g.fillRect(Math.round(u),Math.round(v)-1,1,2)}const [u,v]=P(3.2,5.4,14);g.fillStyle=drumming()?'#ff5a00':'#111111';g.fillRect(Math.round(u),Math.round(v)-1,8,2)}},
   cart:{at:[5.2,5.4],w:[4.5,6,4.85,6],draw(){[[4.8,5.05],[5.65,5.05],[4.8,5.65],[5.65,5.65]].forEach(([a,b])=>{const [u,v]=P(a,b);oval(u,v-1,2,2,'#111111')});g.globalAlpha=.35;box(4.75,5,7,1,.7,11,['#6a6a66','#c9c9c5','#9d9d98']);g.globalAlpha=1;const l=(p,q,c='#e2e2de')=>{const [u,v]=P(...p),[x,y]=P(...q),n=Math.max(Math.abs(x-u),Math.abs(y-v))|0;g.fillStyle=c;for(let i=0;i<=n;i++)g.fillRect(Math.round(lerp(u,x,i/n)),Math.round(lerp(v,y,i/n)),1,1)};
@@ -625,10 +626,10 @@ function draw(t,dt){
 const hole=$('#hole'),room$=cv.parentNode;
 /* 누를 수 있는 것: 공간, 화면 위치, 크기 */
 const SPOT={door:[[0,6],()=>P(0,4.45,28),34,66],wc:[1,()=>P(4.97,0,25),30,60],tap:[1,()=>P(1,2.45,20),44,40],arc0:[1,()=>P(CAB[0]+.4,.9,23),18,52],arc1:[1,()=>P(CAB[1]+.4,.9,23),18,52],exit:[1,()=>P(0,4.95,25),30,60],pub:[2,()=>{const [u,v]=P(nearPub(),0,11),[x,y]=eye();return[u+x,v+y]},30,34],shopdoor:[2,()=>{const [u,v]=P(nearShop(),0,11),[x,y]=eye();return[u+x,v+y]},30,34],hole:[[0,6],()=>mood===3?[140,14]:BOWL(),46,46],
-  drum:[0,()=>P(3.4,5.5,10),40,30],tile:[0,()=>P(1.5,0,62),44,36],phone:[2,()=>onRoad(nearDoor(15.8),.5,17),34,44],stall:[0,()=>P(1.12,2.05,25),34,46],chips:[2,()=>onRoad(nearChips(),0,11),30,34],bookies:[2,()=>onRoad(nearBookies(),0,11),30,34],
+  radio:[0,()=>P(5.35,.45,9),36,30],drum:[0,()=>P(3.4,5.5,10),40,30],tile:[0,()=>P(1.5,0,62),44,36],phone:[2,()=>onRoad(nearDoor(15.8),.5,17),34,44],stall:[0,()=>P(1.12,2.05,25),34,46],chips:[2,()=>onRoad(nearChips(),0,11),30,34],bookies:[2,()=>onRoad(nearBookies(),0,11),30,34],
   stop:[2,()=>onRoad(nearDoor(STOP)+.7,6.95,30),30,50],booth:[2,()=>onRoad(nearDoor(5.3),.85,18),34,46],late:[2,()=>onRoad(nearLate(),0,11),30,34],
   bell:[3,()=>[252,113],30,34],desk:[4,()=>P(2.9,1.35,18),60,36],out:[[4,5],()=>P(0,4.95,25),30,60],washer:[5,()=>P(3.65,1,14),30,40]};
-const HIDE={drum:()=>!using('drum'),late:()=>!four()};
+const HIDE={radio:()=>!using('radio'),drum:()=>!using('drum'),late:()=>!four()};
 function onRoad(a,b,z){const [u,v]=P(a,b,z),[x,y]=eye();return[u+x,v+y]}
 let turned=false;
 function place(){
@@ -668,6 +669,7 @@ act('shopdoor',()=>go(nearShop(),.95,()=>trade(()=>openPanel('shop'))));
 act('chips',()=>go(nearChips(),.95,()=>trade(fryer)));
 act('bookies',()=>go(nearBookies(),.95,()=>trade(()=>openPanel('race'))));
 act('stall',()=>go(1.5,2.75,knock));
+act('radio',()=>go(4.6,1.2,boombox));
 act('drum',()=>go(3.4,4.9,()=>openPanel('drum')));
 act('tile',()=>go(2.9,2.6,()=>openPanel('wall')));
 act('phone',()=>go(nearDoor(15.8),1.35,()=>openPanel('phone')));
@@ -708,7 +710,7 @@ function card(){let e=$('#card');if(e)e.remove();if(!arcade||arcade.run)return;c
   b.textContent=L(m.done?'again':'go');b.addEventListener('click',()=>{arcade=fresh(m.i);arcade.run=true;if(m.i)choreo(arcade);card();place();cv.focus({preventScroll:true})});
   d.append(p,b);e.append(d);room$.append(e);$('#talk').textContent=p.textContent;b.focus({preventScroll:true})}
 function finish(won){const m=arcade;m.run=false;m.done=true;m.won=won;best[m.i]=Math.max(best[m.i],m.s);earn(won);scores();blip(won?990:180);card();place()}
-function close(){if(!arcade&&!panel)return;const back=arcade?'#arc'+arcade.i:{shop:'#shopdoor',drum:scene===4?'#desk':'#drum',phone:'#phone',wall:'#tile',race:'#bookies',photo:'#booth'}[panel];shoot=null;gig=null;over='';if(panel==='race')settle();arcade=null;panel='';phone.call=null;card();const e=$('.panel');if(e)e.remove();room$.classList.remove('open');$('#card')?.remove();place();const b=$(back);(b.hidden?cv:b).focus({preventScroll:true})}
+function close(){if(!arcade&&!panel)return;const back=arcade?'#arc'+arcade.i:{shop:'#shopdoor',drum:scene===4?'#desk':'#drum',phone:'#phone',wall:'#tile',race:'#bookies',photo:'#booth'}[panel];shoot=null;if(rec)cutTape();gig=null;over='';if(panel==='race')settle();arcade=null;panel='';phone.call=null;card();const e=$('.panel');if(e)e.remove();room$.classList.remove('open');$('#card')?.remove();place();const b=$(back);(b.hidden?cv:b).focus({preventScroll:true})}
 $('#quit').addEventListener('click',close);
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function playing(t,dt){const m=arcade;(m.i?dance:cross)(m,dt);sway(t);if(!m.i&&m.run&&m.left<=0){m.left=0;finish(Math.min(5,m.s))}if(arcade===m){const h=headline(),e=$('#where');if(e.textContent!==h)e.textContent=h}}
@@ -755,17 +757,39 @@ function dance(m,dt){
   if(m.run&&q>m.end){const r=m.s/m.max;finish([.15,.35,.55,.75,.9].filter(v=>r>=v).length)}
 }
 /* ---------- 드럼머신: 16칸, 네 줄. 켜 두면 임시음과 곡 대신 이 패턴이 나온다. 창고에서는 안 샀어도 만질 수 있다 ---------- */
-const drum={on:false,bpm:126,p:['1000100010001000','0000100000001000','0010001000100010','1020010030100200'],cut:100,off:[0,0,0,0]},TOP=[1,1,1,3];
-const drumming=()=>drum.on&&mood!==3&&(using('drum')||scene===4);
-function playDrum(s,t){const i=s%16,v=drum.p.map((r,j)=>drum.off[j]?0:+r[i]);
+const drum={on:false,bpm:126,p:['1000100010001000','0000100000001000','0010001000100010','1020010030100200'],cut:100,off:[0,0,0,0],kit:0},TOP=[1,1,1,3];
+const drumming=()=>mood!==3&&(!!spool||drum.on&&(using('drum')||scene===4));
+/* ---------- 방 소리 한 벌: 노크, 변기 물, 맥주잔, 갈매기 ---------- */
+function roomKit(v,t){
+  if(v[0]){const o=tone('triangle',150,t,.8,.13,A.club);fall(o,150,70,t,.05,.13);const p=tone('sine',96,t,.62,.24,A.club);fall(p,96,50,t,.1,.24);noise(t,.16,.025,1400)}
+  if(v[1]){const s=A.c.createBufferSource(),f=A.c.createBiquadFilter();s.buffer=A.nb;f.type='bandpass';f.Q.value=2.2;f.frequency.setValueAtTime(flip()?260:1500,t);f.frequency.exponentialRampToValueAtTime(flip()?1500:260,t+.32);s.connect(f);f.connect(env(t,2.4,.36,A.club));s.start(t,Math.random());s.stop(t+.4)}
+  if(v[2]){tone('sine',2630,t,.2,.16,A.club);tone('sine',4180,t,.14,.1,A.club);tone('sine',6310,t,.05,.05,A.club)}
+  if(v[3]){const f=A.c.createBiquadFilter(),b=[0,620,830,1080][v[3]],o=tone('sawtooth',b,t,.75,.24,f);f.type='bandpass';f.Q.value=3;f.frequency.value=b*2.4;f.connect(A.club);o.frequency.linearRampToValueAtTime(b*1.5,t+.05);o.frequency.exponentialRampToValueAtTime(b*.8,t+.24)}
+}
+
+/* ---------- 테이프: 1분. 소리가 아니라 칸마다 친 것, 필터, 빠르기를 세 글자로 적는다. 붐박스로 튼다 ---------- */
+const B64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',okReel=v=>typeof v==='string'&&v.length>47&&v.length<2401&&v.length%3===0&&/^[\w-]+$/.test(v);
+let reel='',rec=null,spool=null;
+const deck=()=>spool||drum;
+function tape(){ /* 다음 칸 */
+  const r=reel,n=r.length/3,k=((flip()?n-1-spool.i%n:spool.i%n))*3,[a,b,c]=[0,1,2].map(j=>B64.indexOf(r[k+j]));spool.i++;
+  spool.kit=a>>5;spool.cut=b/63*100;spool.bpm=90+Math.min(c,45)*2;return[a>>4&1,a>>3&1,a>>2&1,a&3];
+}
+function dub(v){if(!rec)return;rec.s+=B64[drum.kit<<5|v[0]<<4|v[1]<<3|v[2]<<2|v[3]]+B64[Math.round(drum.cut/100*63)]+B64[Math.round((drum.bpm-90)/2)];const l=Math.ceil(rec.t);rec.t-=15/drum.bpm;if(rec.t<=0||rec.s.length>=2400)return cutTape();if(Math.ceil(rec.t)!==l)recKey()}
+function recKey(){const b=$('#rec');if(b){b.textContent=rec?L('recon')(Math.ceil(rec.t)):L('rec');b.classList.toggle('on',!!rec)}}
+function record(){if(rec)return cutTape();if(!drum.on){drum.on=true;save()}rec={s:'',t:60};if(!on)sound(true);redraw()}
+function cutTape(){const s=rec.s;rec=null;recKey();if(!okReel(s))return;reel=s;save();const t=L(using('radio')?'taped':'taped0');$('#talk').textContent=t;const e=$('#kit>.msg');if(e)e.textContent=t}
+function boombox(){if(spool)spool=null;else if(!reel)return note(L('notape'));else{spool={i:0,bpm:drum.bpm,cut:100,kit:0};if(!on)sound(true);note(L('playing'))}step=0;resync()}
+
+function playDrum(s,t){const i=s%16,v=spool?tape():drum.p.map((r,j)=>drum.off[j]?0:+r[i]);if(!spool)dub(v);if(deck().kit)return roomKit(v,t);
   if(v[0]){const o=tone('sine',170,t,1,.34,A.club);fall(o,170,44,t,.1,.34)}
   if(v[1]){noise(t,.34,.15,1800);tone('triangle',190,t,.3,.09,A.club)}
   if(v[2])noise(t,.24,.05,8000);
   if(v[3]){const f=A.c.createBiquadFilter();f.type='lowpass';f.Q.value=13;f.frequency.setValueAtTime(500+v[3]*900,t);f.frequency.exponentialRampToValueAtTime(220,t+.17);f.connect(A.club);tone('sawtooth',hz([0,0,7,12][v[3]]+12),t,.32,.2,f)}
 }
 function machine(e){
-  const names=L('rows'),cells=[];if(scene===4){const f=document.createElement('canvas');f.width=280;f.height=128;f.className='floor';f.setAttribute('aria-hidden','true');const d=document.createElement('div'),b=document.createElement('button'),h=document.createElement('span');d.className='bar';b.className='hi';b.textContent=L('gig');b.disabled=!!gig;b.addEventListener('click',openGig);h.textContent=L('gighow');h.className='how';d.append(b,h);e.append(f,d)}
-  drum.p.forEach((row,r)=>{const d=document.createElement('div'),n=document.createElement('button');d.className='row';n.className='mute';n.textContent=names[r];n.setAttribute('aria-pressed',!!drum.off[r]);n.addEventListener('click',()=>{drum.off[r]=drum.off[r]?0:1;n.setAttribute('aria-pressed',!!drum.off[r]);save()});d.append(n);
+  const names=L(drum.kit?'rows2':'rows'),cells=[];if(scene===4){const f=document.createElement('canvas');f.width=280;f.height=128;f.className='floor';f.setAttribute('aria-hidden','true');const d=document.createElement('div'),b=document.createElement('button'),h=document.createElement('span');d.className='bar';b.className='hi';b.textContent=L('gig');b.disabled=!!gig;b.addEventListener('click',openGig);h.textContent=L('gighow');h.className='how';d.append(b,h);e.append(f,d)}
+  drum.p.forEach((row,r)=>{const d=document.createElement('div'),n=document.createElement('button');d.className='row r'+r;n.className='mute';n.textContent=names[r];n.setAttribute('aria-pressed',!!drum.off[r]);n.addEventListener('click',()=>{drum.off[r]=drum.off[r]?0:1;n.setAttribute('aria-pressed',!!drum.off[r]);save()});d.append(n);
     [...row].forEach((v,i)=>{const b=document.createElement('button'),put=v=>{b.dataset.v=v;b.setAttribute('aria-label',names[r]+' '+(i+1)+': '+v)};put(v);b.put=put;
       b.addEventListener('click',()=>{const a=[...drum.p[r]],v=(+a[i]+1)%(TOP[r]+1);a[i]=v;drum.p=drum.p.map((q,j)=>j===r?a.join(''):q);kept=null;put(v);save()});cells.push(b);d.append(b)});e.append(d)});
   const bar=document.createElement('div');bar.className='bar';
@@ -774,9 +798,10 @@ function machine(e){
   const n=document.createElement('span'),turn=d=>{drum.bpm=clamp(drum.bpm+d,90,180);n.textContent=drum.bpm;save();resync()};
   key('-',()=>turn(-4),'BPM -4');n.textContent=drum.bpm;bar.append(n);key('+',()=>turn(4),'BPM +4');
   key(L('wipe'),()=>{drum.p=drum.p.map(()=>'0'.repeat(16));save();cells.forEach(b=>b.put(0));kept=null;save()});
+  key(L('kits')[drum.kit],()=>{drum.kit=drum.kit?0:1;save();redraw()},L('kit')+': '+L('kits')[drum.kit]).id='kitkey';key(L('rec'),record).id='rec';
   const lab=document.createElement('label'),cut=document.createElement('input'),url=document.createElement('input'),msg=document.createElement('p');msg.className='msg';lab.textContent=L('cut');cut.type='range';cut.min=0;cut.max=100;cut.id='cut';cut.value=drum.cut;cut.addEventListener('input',()=>{drum.cut=+cut.value});cut.addEventListener('change',save);lab.append(cut);
   url.readOnly=true;url.id='link';url.hidden=true;url.setAttribute('aria-label',L('link'));url.addEventListener('focus',()=>url.select());
-  key(L('link'),async()=>{url.value=address();url.hidden=false;let ok=false;try{await navigator.clipboard.writeText(url.value);ok=true}catch(x){url.focus()}msg.textContent=$('#talk').textContent=L(ok?'copied':'copy')});e.append(lab,bar,url,msg);
+  key(L('link'),async()=>{url.value=address();url.hidden=false;let ok=false;try{await navigator.clipboard.writeText(url.value);ok=true}catch(x){url.focus()}msg.textContent=$('#talk').textContent=L(ok?'copied':'copy')});e.append(lab,bar,url,msg);recKey();
 }
 let lamp=-1;
 function lampAt(){if(panel!=='drum'){lamp=-1;return}const i=drumming()&&on?((Math.floor(pos()*4)%16)+16)%16:-1;if(i===lamp)return;lamp=i;$$('.drum .row').forEach(r=>[...r.querySelectorAll('button:not(.mute)')].forEach((b,j)=>b.classList.toggle('now',i===j)))}
@@ -852,7 +877,7 @@ function doodle(e){
 /* ---------- 화면을 덮는 판: 가게, 드럼머신, 전화, 벽 ---------- */
 let panel='';
 const PANEL={shop:()=>stock(),drum:machine,phone:handset,wall:doodle,race:bookies,photo:booth};
-function openPanel(k){if(panel)return;panel=k;held=null;hush();$('#note').hidden=true;const e=document.createElement('div');e.id=k==='shop'?'shop':'kit';e.className='panel '+k;e.setAttribute('role','group');e.setAttribute('aria-label',L('panel')[k]);room$.append(e);room$.classList.add('open');PANEL[k](e);place();$('#quit').focus({preventScroll:true})}
+function openPanel(k){if(panel)return;if(k==='drum')spool=null;panel=k;held=null;hush();$('#note').hidden=true;const e=document.createElement('div');e.id=k==='shop'?'shop':'kit';e.className='panel '+k;e.setAttribute('role','group');e.setAttribute('aria-label',L('panel')[k]);room$.append(e);room$.classList.add('open');PANEL[k](e);place();$('#quit').focus({preventScroll:true})}
 function redraw(){const e=$('#kit');if(!e)return;e.replaceChildren();e.setAttribute('aria-label',L('panel')[panel]);PANEL[panel](e)}
 
 /* ---------- 필름이 끊긴 다음 ---------- */
@@ -994,20 +1019,20 @@ function track(c){const keep=g,m=RACE.run||RACE.last,t=calm.matches?0:performanc
     R(-1,-4,20+st,6,'#111111');R(0,-3,18+st,4,'#d9b48a');if(go||!RACE.run){R(15+st,-10,6,9,'#111111');R(16+st,-9,4,8,'#d9b48a');R(16+st,-13,1,4,'#111111');R(19+st,-13,1,4,'#111111');R(18+st,-7,1,1,'#111111')}
     oval(X+7,Y-8,8,8,'#111111');oval(X+7,Y-8,7,7,SHELL[i]);oval(X+7,Y-7,4,4,'#111111');oval(X+7,Y-7,3,3,SHELL[i])});g=keep}
 
-/* ---------- 패턴 링크: #beat- 뒤에 BPM과 네 줄이 들어 있다. 받은 패턴은 창고를 나가면 사라진다 ---------- */
+/* ---------- 패턴 링크: #beat- 뒤에 소리 종류, BPM, 네 줄이 들어 있다. 받은 패턴은 창고를 나가면 사라진다 ---------- */
 const HOME='https://claude.ai/artifact/De3cxGkPYv9Ws9Cc9YH56F';
 let kept=null;
-const pack=()=>{let n=BigInt(drum.bpm-90);drum.p.forEach((r,i)=>[...r].forEach(c=>n=n*(i<3?2n:4n)+BigInt(c)));return'beat-'+n.toString(36)};
+const pack=()=>{let n=BigInt(drum.bpm-90+91*drum.kit);drum.p.forEach((r,i)=>[...r].forEach(c=>n=n*(i<3?2n:4n)+BigInt(c)));return'beat-'+n.toString(36)};
 function unpack(h){const m=/^#?beat-([0-9a-z]{1,18})$/.exec(h||'');if(!m)return null;let n=0n;for(const c of m[1])n=n*36n+BigInt(parseInt(c,36));const p=[];
-  for(let i=3;i>=0;i--){let r='';const b=i<3?2n:4n;for(let k=0;k<16;k++){r=(n%b)+r;n/=b}p[i]=r}return n<=90n?{p,bpm:90+Number(n)}:null}
+  for(let i=3;i>=0;i--){let r='';const b=i<3?2n:4n;for(let k=0;k<16;k++){r=(n%b)+r;n/=b}p[i]=r}return n<=181n?{p,bpm:90+Number(n%91n),kit:Number(n/91n)}:null}
 const address=()=>(window.claude||!/^http/.test(location.protocol)?HOME:location.origin+location.pathname)+'#'+pack();
-function visit(){const v=unpack(location.hash);if(!v)return false;close();if(mood===3)rise(false);if(!kept)kept={p:drum.p,bpm:drum.bpm,on:drum.on,cut:drum.cut,off:drum.off};Object.assign(drum,v,{on:true,cut:100,off:[0,0,0,0]});dive=-1;fade=null;out=null;flood=0;if(pages[0].hidden)show(0);arrive(4);resync();note(L(on?'beat':'press'),5000);return true}
+function visit(){const v=unpack(location.hash);if(!v)return false;close();if(mood===3)rise(false);if(!kept)kept={p:drum.p,bpm:drum.bpm,on:drum.on,cut:drum.cut,off:drum.off,kit:drum.kit};spool=null;Object.assign(drum,v,{on:true,cut:100,off:[0,0,0,0]});dive=-1;fade=null;out=null;flood=0;if(pages[0].hidden)show(0);arrive(4);resync();note(L(on?'beat':'press'),5000);return true}
 function giveBack(){if(kept){Object.assign(drum,kept);kept=null}}
 addEventListener('hashchange',visit);
 
 /* ---------- 창고: 필터를 닫았다가 확 열면 터진다. 오래 있으면 불이 켜진다 ---------- */
 let hush$=0,drop=0;
-const openness=()=>drumming()?drum.cut/100:1;
+const openness=()=>drumming()?deck().cut/100:1;
 function sweep(dt){const o=openness();if(o<.3)hush$=1.6;else hush$=Math.max(0,hush$-dt);if(hush$>0&&o>.7){hush$=0;drop=5}drop=Math.max(0,drop-dt)}
 const raid={wait:80,on:false,t:0},MOB=CROWD.map(([a,b,w])=>({a,b,w,a0:a,b0:b,to:'',mv:0,gone:false}));let party=0;
 function doors(n,from){if(from===4&&n!==4)giveBack();if(n===4){Object.assign(raid,{wait:55+Math.random()*60,on:false,t:0});MOB.forEach((m,i)=>{m.a=m.a0;m.b=m.b0;m.gone=i>7;m.to=''})}else raid.on=false}
@@ -1090,7 +1115,7 @@ function smile(){const [a,b]=P(me.a,me.b),m=me.path.length>0,d=calm.matches?0:m?
 
 /* ---------- 공간의 소리: 같은 음악이 방마다 다르게 들린다. f 고음을 깎는 곳, h 저음을 깎는 곳, v 크기, p 좌우, s 타일 울림, l 큰 방 울림 ---------- */
 function space(){
-  const own=drumming()?180*Math.pow(78,drum.cut/100):14000,out=o=>({h:20,v:1,p:0,s:0,l:0,...o,f:Math.min(o.f,own)});
+  const own=drumming()?Math.min(spool?7000:14000,180*Math.pow(78,deck().cut/100)):14000,out=o=>({h:20,v:1,p:0,s:0,l:0,...o,f:Math.min(o.f,own)});
   if(mood===3)return out({f:14000*Math.pow(.02,swim.cy/1200),l:.25});
   if(scene===0){if(drumming())return out({f:14000,s:.22});const k=clamp(1-Math.hypot(me.a-.5,me.b-4.45)/4.5),open=hot==='door';return out({f:(mood?420:150)*Math.pow(open?5:2.2,open?1:k),v:.8+.3*k,p:-.35,s:.3})}
   if(scene===1)return out({f:mood?14000:6000,s:.06});
@@ -1221,9 +1246,9 @@ $$('[data-g]').forEach(b=>b.addEventListener('click',()=>{const s=b.querySelecto
 
 /* 방문 수와 도토리: 이 브라우저 것만 센다 */
 let acorns=0;
-function save(){try{const v=JSON.parse(localStorage.getItem('hompy')||'{}');v.d=acorns;v.l=lang;v.o=own;v.h=best;v.r={...drum,...kept};v.w=tile;v.f=face;v.g=PAL.map(p=>p.n);v.q=[box$.n,box$.c];localStorage.setItem('hompy',JSON.stringify(v))}catch(e){}}
+function save(){try{const v=JSON.parse(localStorage.getItem('hompy')||'{}');v.d=acorns;v.l=lang;v.o=own;v.h=best;v.r={...drum,...kept};v.w=tile;v.f=face;v.g=PAL.map(p=>p.n);v.q=[box$.n,box$.c];v.c=reel;localStorage.setItem('hompy',JSON.stringify(v))}catch(e){}}
 try{const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'),v=JSON.parse(localStorage.getItem('hompy')||'{}');
-  v.n=(v.n|0)+1;v.t=v.k===k?(v.t|0)+1:1;v.k=k;localStorage.setItem('hompy',JSON.stringify(v));$('#today').textContent=v.t;$('#total').textContent=v.n;acorns=v.d|0;for(const t of ITEMS)if(v.o&&t.id in v.o)own[t.id]=v.o[t.id]?1:0;best=[0,1].map(i=>v.h?.[i]|0);if(okTile(v.w))tile=v.w;if(Array.isArray(v.g))PAL.forEach((p,i)=>p.n=clamp(v.g[i]|0,0,99));if(Array.isArray(v.q)){box$.n=clamp(v.q[0]|0,0,40);box$.c=clamp(v.q[1]|0,0,4)}if(okFace(v.f)){face=v.f;portrait()}if(v.r){drum.on=!!v.r.on;drum.bpm=clamp(v.r.bpm|0||126,90,180);drum.cut=Number.isFinite(v.r.cut)?clamp(v.r.cut,0,100):100;if(Array.isArray(v.r.off))drum.off=[0,1,2,3].map(i=>v.r.off[i]?1:0);if(v.r.p?.length===4&&v.r.p.every((q,i)=>typeof q==='string'&&(i<3?/^[01]{16}$/:/^[0-3]{16}$/).test(q)))drum.p=[...v.r.p]}$('#acorns').textContent=acorns}catch(e){}
+  v.n=(v.n|0)+1;v.t=v.k===k?(v.t|0)+1:1;v.k=k;localStorage.setItem('hompy',JSON.stringify(v));$('#today').textContent=v.t;$('#total').textContent=v.n;acorns=v.d|0;for(const t of ITEMS)if(v.o&&t.id in v.o)own[t.id]=v.o[t.id]?1:0;best=[0,1].map(i=>v.h?.[i]|0);if(okTile(v.w))tile=v.w;if(Array.isArray(v.g))PAL.forEach((p,i)=>p.n=clamp(v.g[i]|0,0,99));if(Array.isArray(v.q)){box$.n=clamp(v.q[0]|0,0,40);box$.c=clamp(v.q[1]|0,0,4)}if(okReel(v.c))reel=v.c;if(okFace(v.f)){face=v.f;portrait()}if(v.r){drum.kit=v.r.kit?1:0;drum.on=!!v.r.on;drum.bpm=clamp(v.r.bpm|0||126,90,180);drum.cut=Number.isFinite(v.r.cut)?clamp(v.r.cut,0,100):100;if(Array.isArray(v.r.off))drum.off=[0,1,2,3].map(i=>v.r.off[i]?1:0);if(v.r.p?.length===4&&v.r.p.every((q,i)=>typeof q==='string'&&(i<3?/^[01]{16}$/:/^[0-3]{16}$/).test(q)))drum.p=[...v.r.p]}$('#acorns').textContent=acorns}catch(e){}
 
 /* ---------- 소리: BGM에 파일이 없으면 합성음 ---------- */
 let A=null,on=false;
@@ -1287,7 +1312,7 @@ function play(s,t){
 let step=0,next=0,queue=[];
 const now=()=>on&&A?A.c.currentTime:performance.now()/1000;
 const resync=()=>{next=now()+.05;queue=[];};
-const bpm=()=>(drumming()?drum.bpm:BGM[mood].bpm||124)*(1-tipsy*.05); /* 취하면 늘어진다 */
+const bpm=()=>(drumming()?deck().bpm:BGM[mood].bpm||124)*(1-tipsy*.05); /* 취하면 늘어진다 */
 function tick(){
   const t=now(); if(next<t-.25)next=t;
   while(next<t+.1){if(on&&!real())play(step,next);if(step%4===0)queue.push(next);if(step%16===0)bar();next+=60/bpm()/4;step++}
@@ -1298,6 +1323,7 @@ const eq=$$('#eq i');
 function frame(ms){
   const dt=Math.min(.1,(ms-last)/1000);last=ms;
   tick();kick*=Math.exp(-dt*(gabAt(x)?9:6));
+  if(spool&&!using("radio"))spool=null;
   if(took!==(drumming()||raid.on)){took=!took;bgm()}
   if(on&&real())tapes[mood].playbackRate=1-tipsy*.05;
   if(on&&A){
