@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jonyono 미니홈피</title>
-<meta name="claude:search" content="2000년대 미니홈피 형식의 개인 음악·게임 사이트. 낡은 화장실, 바, 비 오는 거리, 창고 파티가 픽셀 미니룸으로 이어진다. 변기에 뛰어들어 심해까지 내려가 도토리를 건지고, 오락기 게임을 하고, 가게에서 옷과 가구를 산다. 16칸 드럼머신을 찍고, 공중전화 번호를 누르고, 2층 버스를 타고, 화장실 벽에 낙서하고, 달팽이 경주에 도토리를 건다. 연말에는 눈이 온다. 한국어와 영어. Cyworld minihompy style, pixel art, isometric rooms, drum machine, techno, gabber, ambient.">
+<meta name="claude:search" content="2000년대 미니홈피 형식의 개인 음악·게임 사이트. 낡은 화장실, 바, 비 오는 거리, 창고 파티가 픽셀 미니룸으로 이어진다. 변기에 뛰어들어 심해까지 내려가 도토리를 건지고, 오락기 게임을 하고, 가게에서 옷과 가구를 산다. 16칸 드럼머신을 찍고, 공중전화 번호를 누르고, 2층 버스를 타고, 화장실 벽에 낙서하고, 달팽이 경주에 도토리를 걸고, 증명사진을 찍어 프로필에 건다. 연말에는 눈이 온다. 한국어와 영어. Cyworld minihompy style, pixel art, isometric rooms, drum machine, techno, gabber, ambient.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
 /* 주황, 흰색, 검정. 색은 이 셋과 바다의 파랑뿐이다. */
@@ -80,6 +80,11 @@ a#say{background:var(--o);color:#fff;padding:10px 14px}
 #kit .pad{width:min(100%,384px);cursor:crosshair;border:1px solid var(--k);touch-action:none}#kit .pad:focus-visible{outline:3px solid var(--o)}#kit .ink{padding:0}#kit .ink[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--k)}
 #kit .mosaic{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:2px}
 #mini.neg{filter:invert(1)}
+#kit .strip{width:min(100%,520px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--k);padding:4px}#kit .strip button{padding:0;border:0;min-width:0;line-height:0}#kit .strip canvas{width:100%;image-rendering:pixelated;display:block}#kit .strip [aria-pressed=true]{box-shadow:0 0 0 4px var(--o)}#kit .strip button:focus-visible{outline:3px solid var(--o);outline-offset:1px}#kit .strip :disabled{cursor:default}
+/* 뒤집힌 홈피: 틀이 어둡다 */
+.flip{--k:#ecebe6;--line:#4a4a48;color-scheme:dark;background:#0b0b0b}
+.flip :is(.hompy,.pane,.pane+.pane,#note,.tabs [aria-selected=true]){background:#1a1a1a}.flip .pane+.pane::before{background:#1a1a1a;box-shadow:0 14px 0 -1px #1a1a1a,0 14px 0 0 var(--k)}.flip .pane+.pane::after{background:#1a1a1a;box-shadow:0 14px 0 -1px #1a1a1a,0 14px 0 0 var(--k)}
+.flip :is(.moods [aria-pressed=true],.tabs [aria-selected=false],.games button:hover,.games a:hover){color:#111}.flip .moods button:not([aria-pressed=true]):hover{background:#333}.flip .hint{color:#aaa}.flip :is(h1,.card){transform:scaleX(-1)}
 .hint{margin:8px 0 0;font-size:13px;line-height:1.45;color:#555;word-break:keep-all}
 .games{border-top:1px solid var(--k);margin:0;padding:0;list-style:none}
 .games button,.games a{color:inherit;text-decoration:none;display:flex;justify-content:space-between;width:100%;padding:18px 4px;border-bottom:1px solid var(--k);text-align:left}
@@ -121,7 +126,7 @@ a#say{background:var(--o);color:#fff;padding:10px 14px}
     <div class="acorn"><span data-t="nut">도토리</span><span><b id="acorns" aria-live="polite">0</b><span data-t="unit">개</span></span></div>
   </div>
   <div class="pane main">
-    <section id="home" role="tabpanel" aria-labelledby="tab0"><p id="where">화장실</p><button id="quit" data-t="quit" hidden>닫기</button><div class="room"><canvas id="mini" width="280" height="196" role="application" tabindex="0" aria-label="화장실. 방향키로 미니미를 움직인다"></canvas><button id="door" data-a="door" aria-label="문: 바로 나가기"></button><button id="hole" aria-label="변기"></button><button id="wc" data-a="wc" aria-label="문: 화장실로 들어가기" hidden></button><button id="tap" data-a="tap" aria-label="바텐더: 한 잔" hidden></button><button id="arc0" hidden></button><button id="arc1" hidden></button><button id="exit" data-a="exit" aria-label="문: 거리로 나가기" hidden></button><button id="pub" data-a="pub" aria-label="문: 바로 들어가기" hidden></button><button id="shopdoor" data-a="shopdoor" aria-label="문: 도토리 가게로 들어가기" hidden></button><button id="drum" data-a="drumbtn" aria-label="드럼머신" hidden></button><button id="tile" data-a="tilebtn" aria-label="벽: 낙서하기" hidden></button><button id="phone" data-a="phonebtn" aria-label="공중전화" hidden></button><button id="stop" data-a="stopbtn" aria-label="정류장: 버스 타기" hidden></button><button id="late" data-a="latebtn" aria-label="문: 불 켜진 곳으로 들어가기" hidden></button><button id="bell" data-a="bellbtn" aria-label="벨: 내리기" hidden></button><button id="desk" data-a="deskbtn" aria-label="DJ 자리: 드럼머신" hidden></button><button id="out" data-a="outbtn" aria-label="문: 거리로 나가기" hidden></button><button id="washer" data-a="washerbtn" aria-label="멈춘 세탁기" hidden></button><button id="stall" data-a="stallbtn" aria-label="옆 칸: 두드리기" hidden></button><button id="chips" data-a="chipsbtn" aria-label="감자튀김 가게: 도토리 1개" hidden></button><button id="bookies" data-a="bookiesbtn" aria-label="마권 가게: 달팽이 경주" hidden></button><p id="note" aria-hidden="true" hidden></p><span id="talk" aria-live="polite"></span></div><p class="hint" data-t="hint">바닥을 누르면 미니미가 걸어간다. 문, 변기, 벽, 옆 칸, 맥주, 오락기, 공중전화, 정류장도 눌러 본다. 도토리는 거리의 가게들에서 쓴다.</p></section>
+    <section id="home" role="tabpanel" aria-labelledby="tab0"><p id="where">화장실</p><button id="quit" data-t="quit" hidden>닫기</button><div class="room"><canvas id="mini" width="280" height="196" role="application" tabindex="0" aria-label="화장실. 방향키로 미니미를 움직인다"></canvas><button id="door" data-a="door" aria-label="문: 바로 나가기"></button><button id="hole" aria-label="변기"></button><button id="wc" data-a="wc" aria-label="문: 화장실로 들어가기" hidden></button><button id="tap" data-a="tap" aria-label="바텐더: 한 잔" hidden></button><button id="arc0" hidden></button><button id="arc1" hidden></button><button id="exit" data-a="exit" aria-label="문: 거리로 나가기" hidden></button><button id="pub" data-a="pub" aria-label="문: 바로 들어가기" hidden></button><button id="shopdoor" data-a="shopdoor" aria-label="문: 도토리 가게로 들어가기" hidden></button><button id="drum" data-a="drumbtn" aria-label="드럼머신" hidden></button><button id="tile" data-a="tilebtn" aria-label="벽: 낙서하기" hidden></button><button id="phone" data-a="phonebtn" aria-label="공중전화" hidden></button><button id="stop" data-a="stopbtn" aria-label="정류장: 버스 타기" hidden></button><button id="late" data-a="latebtn" aria-label="문: 불 켜진 곳으로 들어가기" hidden></button><button id="bell" data-a="bellbtn" aria-label="벨: 내리기" hidden></button><button id="desk" data-a="deskbtn" aria-label="DJ 자리: 드럼머신" hidden></button><button id="out" data-a="outbtn" aria-label="문: 거리로 나가기" hidden></button><button id="washer" data-a="washerbtn" aria-label="멈춘 세탁기" hidden></button><button id="stall" data-a="stallbtn" aria-label="옆 칸: 두드리기" hidden></button><button id="chips" data-a="chipsbtn" aria-label="감자튀김 가게: 도토리 1개" hidden></button><button id="booth" data-a="boothbtn" aria-label="증명사진 부스" hidden></button><button id="bookies" data-a="bookiesbtn" aria-label="마권 가게: 달팽이 경주" hidden></button><p id="note" aria-hidden="true" hidden></p><span id="talk" aria-live="polite"></span></div><p class="hint" data-t="hint">바닥을 누르면 미니미가 걸어간다. 문, 변기, 벽, 옆 칸, 맥주, 오락기, 공중전화, 사진 부스, 정류장도 눌러 본다. 도토리는 거리의 가게들에서 쓴다.</p></section>
     <section id="play" role="tabpanel" aria-labelledby="tab1" hidden><ul class="games">
     </ul></section>
   </div>
@@ -137,27 +142,27 @@ const GAMES=[{name:'HGXWCH',year:1999,href:''},{name:'10분 문명',en:'10 Minut
 /* 글자는 전부 여기. 기본은 한국어 */
 const TEXT={
   ko:{title:'jonyono 미니홈피',m0:'멀쩡',m1:'신남',m2:'폭주',m3:'멍',nut:'도토리',unit:'개',home:'홈',games:'게임',menu:'메뉴',
-    where:['화장실','바','거리','바다','2층 버스','창고','빨래방'],keys:'방향키로 미니미를 움직인다',door:'문: 바로 나가기',wc:'문: 화장실로 들어가기',exit:'문: 거리로 나가기',pub:'문: 바로 들어가기',tap:'바텐더: 한 잔',
-    hint:'바닥을 누르면 미니미가 걸어간다. 문, 변기, 벽, 옆 칸, 맥주, 오락기, 공중전화, 정류장도 눌러 본다. 도토리는 거리의 가게들에서 쓴다.',hole:'변기',up:'위로 올라가기',cab:'오락기',play:'하기',soon:'준비 중',on:'재생',off:'일시정지',next:'다음 곡',
+    where:['화장실','바','거리','바다','2층 버스','창고','빨래방','실장화'],keys:'방향키로 미니미를 움직인다',door:'문: 바로 나가기',wc:'문: 화장실로 들어가기',exit:'문: 거리로 나가기',pub:'문: 바로 들어가기',tap:'바텐더: 한 잔',
+    hint:'바닥을 누르면 미니미가 걸어간다. 문, 변기, 벽, 옆 칸, 맥주, 오락기, 공중전화, 사진 부스, 정류장도 눌러 본다. 도토리는 거리의 가게들에서 쓴다.',hole:'변기',up:'위로 올라가기',cab:'오락기',play:'하기',soon:'준비 중',on:'재생',off:'일시정지',next:'다음 곡',
     quit:'닫기',shop:'도토리 가게',shopdoor:'문: 도토리 가게로 들어가기',where$:'도토리는 변기 밑 바다와 바의 오락기에서 나온다.',price:n=>`도토리 ${n}개`,using:'쓰는 중',stored:'넣어 둠',poor:n=>`${n}개 모자람`,bought:n=>n+' 샀다',
     beer:n=>`맥주 ${n}잔`,sips:['','한 잔. 아직 멀쩡하다.','두 잔. 발이 꼬인다.','세 잔. 음악이 느려진다.','네 잔. 전부 둘로 보인다.','다섯 잔. 바텐더가 걱정한다.','여섯 잔.'],gone:'필름이 끊겼다',woke:(v,d)=>['화장실 바닥이다.',v&&`주운 것: ${v}.`,d&&`도토리 ${d>0?'+':''}${d}`].filter(Boolean).join(' '),sober:'물에 들어갔더니 술이 깼다.',
     go:'시작',again:'한 판 더',pts:n=>`${n}점`,sec:n=>`${n}초`,combo:n=>`${n}연속`,best:n=>`최고 ${n}점`,won:n=>n?`도토리 +${n}`:'도토리는 못 벌었다',
-    drumbtn:'드럼머신',tilebtn:'벽: 낙서하기',phonebtn:'공중전화',stopbtn:'정류장: 버스 타기',latebtn:'문: 불 켜진 곳으로 들어가기',bellbtn:'벨: 내리기',deskbtn:'DJ 자리: 드럼머신',outbtn:'문: 거리로 나가기',washerbtn:'멈춘 세탁기',stallbtn:'옆 칸: 두드리기',chipsbtn:'감자튀김 가게: 도토리 1개',bookiesbtn:'마권 가게: 달팽이 경주',
+    drumbtn:'드럼머신',tilebtn:'벽: 낙서하기',phonebtn:'공중전화',stopbtn:'정류장: 버스 타기',latebtn:'문: 불 켜진 곳으로 들어가기',bellbtn:'벨: 내리기',deskbtn:'DJ 자리: 드럼머신',outbtn:'문: 거리로 나가기',washerbtn:'멈춘 세탁기',stallbtn:'옆 칸: 두드리기',chipsbtn:'감자튀김 가게: 도토리 1개',bookiesbtn:'마권 가게: 달팽이 경주',boothbtn:'증명사진 부스',snap:'찍기',old:'원래 사진',shotn:n=>`${n}번 사진: 프로필에 걸기`,hung:'프로필에 걸었다.',
     flush:'물 내리는 소리만 난다.',empty:'더는 안 나온다.',chips:'감자튀김을 샀다.',still:'아직 남았다.',ate:['다 먹었다.','다 먹었다. 술이 좀 깬다.'],stolen:'갈매기가 채 갔다.',dodged:'갈매기가 헛짚었다.',follow:'갈매기가 화장실까지 따라왔다.',closed:'오늘은 닫았다.',
     snail:(n,x)=>`${n}번 ×${x}`,race:(n,w)=>`${n}번이 들어왔다. `+(w?`도토리 +${w}`:'날렸다.'),cut:'필터',link:'링크',copied:'복사했다.',copy:'주소를 복사해서 보낸다.',beat:'받은 패턴이 나온다.',press:'재생을 누르면 소리가 난다.',raid:'불이 켜졌다. 문으로!',caught:n=>n?`걸렸다. 도토리 -${n}`:'걸렸다. 뺏길 것도 없다.',fled:'빠져나왔다.',
-    panel:{shop:'도토리 가게',drum:'드럼머신',phone:'공중전화',wall:'화장실 벽',race:'달팽이 경주'},rows:['킥','스네어','햇','애시드'],run:'틀기',stop$:'멈추기',wipe:'지우기',leave:'남기기',pad:'타일 한 장. 방향키로 옮기고 스페이스로 칠한다',inks:['지우개','검정','주황','파랑','초록'],
+    panel:{shop:'도토리 가게',drum:'드럼머신',phone:'공중전화',wall:'화장실 벽',race:'달팽이 경주',photo:'증명사진'},rows:['킥','스네어','햇','애시드'],run:'틀기',stop$:'멈추기',wipe:'지우기',leave:'남기기',pad:'타일 한 장. 방향키로 옮기고 스페이스로 칠한다',inks:['지우개','검정','주황','파랑','초록'],
     ours:'벽에 남겼다.',mine:'남겼다. 이 브라우저에서만 보인다.',bare:'지웠다.',nobody:'없는 번호다',dialed:[v=>snowing()?(v?'눈이 온다':'눈이 그쳤다'):v?'비가 온다':'비가 그쳤다',v=>v?'버스가 거꾸로 간다':'버스가 똑바로 간다',v=>v?'뒤집혔다':'돌아왔다',v=>v?'안 보인다':'다시 보인다'],
     waiting:'버스를 기다린다.',dive:(m,n)=>`${m}m`+(n?` · 도토리 ${n}개`:''),drown:'숨이 찼다. 도토리를 놓쳤다.',got:v=>`주운 것: ${v}.`,sock:'양말 한 짝뿐이다.'},
   en:{title:'jonyono minihompy',m0:'fine',m1:'hyped',m2:'feral',m3:'blank',nut:'dotori',unit:'',home:'home',games:'games',menu:'menu',
-    where:['toilet','bar','street','sea','top deck','warehouse','laundrette'],keys:'Move with the arrow keys',door:'Door to the bar',wc:'Door to the toilet',exit:'Door to the street',pub:'Door to the bar',tap:'Bartender: one pint',
-    hint:'Tap the floor to walk. Try the doors, the toilet, the wall, the next stall, the beer, the arcade, the phone box and the bus stop. Spend dotori at the shops on the street.',hole:'Toilet bowl',up:'Swim up',cab:'Arcade machine',play:'play',soon:'soon',on:'Play',off:'Pause',next:'Next track',
+    where:['toilet','bar','street','sea','top deck','warehouse','laundrette','teliot'],keys:'Move with the arrow keys',door:'Door to the bar',wc:'Door to the toilet',exit:'Door to the street',pub:'Door to the bar',tap:'Bartender: one pint',
+    hint:'Tap the floor to walk. Try the doors, the toilet, the wall, the next stall, the beer, the arcade, the phone box, the photo booth and the bus stop. Spend dotori at the shops on the street.',hole:'Toilet bowl',up:'Swim up',cab:'Arcade machine',play:'play',soon:'soon',on:'Play',off:'Pause',next:'Next track',
     quit:'close',shop:'dotori shop',shopdoor:'Door to the dotori shop',where$:'Dotori come from the sea under the toilet and the arcade in the bar.',price:n=>`${n} dotori`,using:'in use',stored:'put away',poor:n=>`${n} short`,bought:n=>'Bought: '+n,
     beer:n=>n+(n===1?' pint':' pints'),sips:['','One pint. Still fine.','Two. Feet are tangling.','Three. The music slows down.','Four. Seeing double.','Five. The bartender looks worried.','Six.'],gone:'Blacked out',woke:(v,d)=>['The toilet floor.',v&&`Found: ${v}.`,d&&`${d>0?'+':''}${d} dotori`].filter(Boolean).join(' '),sober:'The water sobered you up.',
     go:'start',again:'again',pts:n=>n+' pts',sec:n=>n+'s',combo:n=>n+' in a row',best:n=>`best ${n}`,won:n=>n?`+${n} dotori`:'No dotori this time',
-    drumbtn:'Drum machine',tilebtn:'Wall: draw on it',phonebtn:'Phone box',stopbtn:'Bus stop: get on',latebtn:'Door with the light on',bellbtn:'Bell: get off',deskbtn:'DJ booth: drum machine',outbtn:'Door to the street',washerbtn:'Stopped washing machine',stallbtn:'Next stall: knock',chipsbtn:'Chip shop: 1 dotori',bookiesbtn:'Bookies: snail race',
+    drumbtn:'Drum machine',tilebtn:'Wall: draw on it',phonebtn:'Phone box',stopbtn:'Bus stop: get on',latebtn:'Door with the light on',bellbtn:'Bell: get off',deskbtn:'DJ booth: drum machine',outbtn:'Door to the street',washerbtn:'Stopped washing machine',stallbtn:'Next stall: knock',chipsbtn:'Chip shop: 1 dotori',bookiesbtn:'Bookies: snail race',boothbtn:'Photo booth',snap:'shoot',old:'old photo',shotn:n=>`Photo ${n}: use as profile`,hung:'Now your profile photo.',
     flush:'Just a flush.',empty:'Nothing left.',chips:'Got chips.',still:'Still got some.',ate:['All gone.','All gone. A bit more sober.'],stolen:'The seagull took them.',dodged:'The seagull missed.',follow:'The seagull followed you to the toilet.',closed:'Closed today.',
     snail:(n,x)=>`No. ${n} ×${x}`,race:(n,w)=>`No. ${n} came in. `+(w?`+${w} dotori`:'Lost it.'),cut:'filter',link:'link',copied:'Copied.',copy:'Copy this address and send it.',beat:'Playing the pattern you were sent.',press:'Press play for sound.',raid:'Lights on. Get to the door!',caught:n=>n?`Caught. -${n} dotori`:'Caught. Nothing to take.',fled:'Got out.',
-    panel:{shop:'dotori shop',drum:'drum machine',phone:'phone box',wall:'toilet wall',race:'snail race'},rows:['kick','snare','hat','acid'],run:'run',stop$:'stop',wipe:'clear',leave:'leave it',pad:'One tile. Move with the arrow keys, paint with space',inks:['eraser','black','orange','blue','green'],
+    panel:{shop:'dotori shop',drum:'drum machine',phone:'phone box',wall:'toilet wall',race:'snail race',photo:'photo booth'},rows:['kick','snare','hat','acid'],run:'run',stop$:'stop',wipe:'clear',leave:'leave it',pad:'One tile. Move with the arrow keys, paint with space',inks:['eraser','black','orange','blue','green'],
     ours:'Left on the wall.',mine:'Left. Only this browser can see it.',bare:'Wiped.',nobody:'not in service',dialed:[v=>(snowing()?'snow ':'rain ')+(v?'on':'off'),v=>v?'bus in reverse':'bus going forward',v=>v?'inverted':'back to normal',v=>v?'invisible':'visible again'],
     waiting:'Waiting for the bus.',dive:(m,n)=>`${m}m`+(n?` · ${n} dotori`:''),drown:'Out of breath. Dropped the dotori.',got:v=>`Found: ${v}.`,sock:'Just one sock.'}};
 /* 가게 물건. slot이 같으면 하나만 쓴다. room은 화장실에 놓인다 */
@@ -399,10 +404,11 @@ function street(s,here){
   g.fillStyle=S.dash;for(let j=0;j<11;j++)for(let a=L;a<R;a+=.5){const [u,v]=P(a+(j%2)*.25,2.7+j*.36);if(u+ex>-6&&u+ex<W+6&&v+ey>-4&&v+ey<H+4){g.fillRect(Math.round(u),Math.round(v),4,1);g.fillRect(Math.round(u)+3,Math.round(v)+1,2,1)}}
   /* 앞뒤 순서가 있는 것들 */
   const who=[];
-  for(let n=Math.floor(L/8);n<=Math.floor(R/8);n++){const a=n*8+6.1;who.push([a+2.1,()=>{const [u,v]=P(a,2.1);g.fillStyle=S.iron;g.fillRect(Math.round(u)-1,Math.round(v)-58,2,58);g.fillRect(Math.round(u)-2,Math.round(v)-6,4,6);g.fillRect(Math.round(u)-3,Math.round(v)-66,6,8);g.fillStyle=s===1?'#ff5a00':'#e9dcc0';g.fillRect(Math.round(u)-2,Math.round(v)-65,4,6)}])}
+  for(let n=Math.floor(L/8);n<=Math.floor(R/8);n++){const a=n*8+(n%3?6.1:7.1);who.push([a+2.1,()=>{const [u,v]=P(a,2.1);g.fillStyle=S.iron;g.fillRect(Math.round(u)-1,Math.round(v)-58,2,58);g.fillRect(Math.round(u)-2,Math.round(v)-6,4,6);g.fillRect(Math.round(u)-3,Math.round(v)-66,6,8);g.fillStyle=s===1?'#ff5a00':'#e9dcc0';g.fillRect(Math.round(u)-2,Math.round(v)-65,4,6)}])}
   for(let n=Math.floor(L/LOOP);n<=Math.floor(R/LOOP);n++){const r=phone.ring>0&&!still,a=n*LOOP+15.4+(r&&phone.ring%3>2?Math.sin(performance.now()/25)*.04:0);who.push([n*LOOP+16,()=>{if(phone.ring>0){const [u,v]=P(a+.4,.5,46);g.fillStyle=s===2?'#111111':'#ffffff';[[-9,2,1],[-5,-3,2],[0,-5,3],[6,-3,2],[10,2,1]].forEach(([x,y,h])=>g.fillRect(Math.round(u)+x,Math.round(v)+y,2,h+2))}box(a,.15,0,.8,.7,34,S.box);
     [0,1,2].forEach(i=>{const z=8+i*7,k=s===2?'#111111':'#cfd6d2';poly([P(a+.12,.85,z+5),P(a+.68,.85,z+5),P(a+.68,.85,z),P(a+.12,.85,z)],k);poly([P(a+.8,.25,z+5),P(a+.8,.75,z+5),P(a+.8,.75,z),P(a+.8,.25,z)],k)})}])}
   for(let n=Math.floor(L/LOOP);n<=Math.floor(R/LOOP);n++){const a=n*LOOP+STOP;who.push([me.b>6.9?a+7.05:1e6+2,()=>busStop(...P(a+.7,6.95))])}
+  for(let n=Math.floor(L/LOOP);n<=Math.floor(R/LOOP);n++){const a=n*LOOP+4.3;who.push([a+1.3,()=>kiosk(a,S,s)])}
   if(!still)who.push([me.b>4.4?-1e6:me.b<3?1e6:car.a+2.7+3.8,()=>motor(car.a,S,s)],[me.b>6.6?-1e5:1e6+1,()=>decker(S,s)]);
   throng(who,L,R);if(here)who.push([me.a+me.b,stand]);
   who.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());if(here)flyer();
@@ -442,7 +448,7 @@ BODY[6]='.kssskssssksssk.';
 const HOST=BODY.slice();
 ['....kkkkkkkk....','...khhhhhhhhk...','..khhhhhhhhhhk..','..khhhhhhhhhhk..','..khsssssssshk..','.kksssssssssskk.','.kssddssssddssk.','.kssdksssskdssk.','..ksddssssddsk..','..ksssskkksssk..'].forEach((r,i)=>HOST[i]=r);
 const sprites={};
-const WHO=[{...COL,s:'#edc9ab',h:'#c39c80'},{...COL,h:'#111111',o:'#ffffff',j:'#111111'},{...COL,h:'#f2d15c',o:'#0a6cff'},{...COL,h:'#c08a5a',o:'#f4f4f0',j:'#5f6b4e'}];
+const WHO=[{...COL,s:'#edc9ab',h:'#c39c80'},{...COL,h:'#111111',o:'#ffffff',j:'#111111'},{...COL,h:'#f2d15c',o:'#0a6cff'},{...COL,h:'#c08a5a',o:'#f4f4f0',j:'#5f6b4e'},{...COL}];
 const fitNow=()=>ITEMS.filter(v=>v.slot!=='room'&&using(v.id)).map(v=>v.id);
 /* 머리 위 8줄은 모자 자리 */
 function sprite(up,grey,back,leg=0,who=0,fit=who||grey?[]:fitNow()){
@@ -455,6 +461,7 @@ function sprite(up,grey,back,leg=0,who=0,fit=who||grey?[]:fitNow()){
     if(ch==='o'&&has('hoops'))col=y%2?'#1f6b3c':'#ffffff';else if(ch==='o'&&has('hivis'))col=y===15?'#ffffff':'#e4f03a';else if(ch==='o'&&has('shirt'))col=(X*2+y*3)%7===0?'#ffd23a':(X*3+y)%5===0?'#ffffff':'#c8281a';else if(ch==='j'&&has('kilt'))col=C.s;
     q.fillStyle=col;q.fillRect(X+2,y-up1,1,1)}}));
   const f=(col,...rs)=>{q.fillStyle=col;rs.forEach(r=>q.fillRect(...r))};
+  if(who===4&&!back)f('#111111',[7,8,1,1],[12,8,1,1],[8,9,4,1]); /* 웃는 입 */
   if(has('kilt')){f('#111111',[5,18,10,4]);f('#c8281a',[6,18,8,3]);f('#1f3a5a',[7,18,1,3],[10,18,1,3],[13,18,1,3],[6,19,8,1])}
   if(has('robe')){f('#111111',[4,11,12,11]);f('#f4f4f0',[5,11,10,10]);f('#c9c9c4',[5,16,10,1]);if(!back)f('#c9c9c4',[8,11,1,4],[11,11,1,4],[9,12,2,3],[10,17,1,4])}
   if(has('scarf')){f('#111111',[5,11,10,3]);f('#ffffff',[6,11,8,2]);f('#ff5a00',[7,11,1,2],[10,11,1,2],[13,11,1,2]);if(!back){f('#ffffff',[11,13,2,5]);f('#ff5a00',[11,14,2,1],[11,16,2,1])}}
@@ -528,7 +535,7 @@ const busy=()=>dive>=0||!!fade||cam!==scene||out>=0&&out!==null;
 const me={a:3.6,b:4.1,path:[],then:null,back:false,d:0,lie:0};
 const swim={x:140,y:60,tx:140,ty:60,nx:140,ny:140,r:0,got:0,cy:0,sy:null,air:1,bag:0,sting:0,up:false,loot:[],jel:[],fish:{x:140,y:1215}};
 /* 가구를 피해서 걷는다: [a0,a1,b0,b1] */
-const WALL=[[[0,4.7,0,2.3],[0,1.15,0,3.45]],[[0,1.8,0,4.05],[0,4.15,0,1.2],[0,2.35,SEAT[0]-.35,SEAT[0]+.35],[0,2.35,SEAT[1]-.35,SEAT[1]+.35]],[],[],[[0,1.55,0,1.3],[4.4,6,0,1.3],[1.65,4.15,0,1.95]],[[0,5.7,0,1.25],[3.2,5.6,3.2,4.2]]];
+const WALL=[[[0,4.7,0,2.3],[0,1.15,0,3.45]],[[0,1.8,0,4.05],[0,4.15,0,1.2],[0,2.35,SEAT[0]-.35,SEAT[0]+.35],[0,2.35,SEAT[1]-.35,SEAT[1]+.35]],[],[],[[0,1.55,0,1.3],[4.4,6,0,1.3],[1.65,4.15,0,1.95]],[[0,5.7,0,1.25],[3.2,5.6,3.2,4.2]],[[2.9,4.4,0,2.1],[0,1.15,2.1,3.45],[4.9,6,.5,1.5]]];
 const walls=()=>scene?WALL[scene]:[...WALL[0],...Object.keys(THING).filter(id=>THING[id].w&&using(id)).map(id=>THING[id].w)];
 const inside=(a,b)=>scene!==2&&walls().some(w=>a>w[0]&&a<w[1]&&b>w[2]&&b<w[3]);
 const clear=(p,q)=>{for(let i=0;i<=40;i++)if(inside(lerp(p[0],q[0],i/40),lerp(p[1],q[1],i/40)))return false;return true};
@@ -586,16 +593,16 @@ function rise(won){const n=won?swim.bag+(swim.got?1:0):0;if(n){earn(n);cheer=2.2
 function leap(u){
   const [a,b]=P(me.a,me.b),[c,d]=BOWL(),X=lerp(a,c,u),Y=lerp(b-12,d-4,u)-Math.sin(u*Math.PI)*46;
   g.save();if(u>.62){g.beginPath();g.rect(0,0,W,d+1);g.clip()}
-  man(X,u>.8?Y+(u-.8)*130:Y,1,Math.PI*smooth(.1,.6,u));g.restore();
+  man(X,u>.8?Y+(u-.8)*130:Y,1,Math.PI*smooth(.1,.6,u),false,0,scene===6?HAPPY:0);g.restore();
   if(u>.84){g.fillStyle='#0a6cff';for(let i=0;i<8;i++){const r=(u-.84)/.16;g.fillRect(Math.round(c+(i-3.5)*r*7),Math.round(d-Math.sin(r*3)*(8+rnd(i)*14)),2,2)}}
 }
 function draw(t,dt){
   if(arcade)return playing(t,dt);
   sweep(dt);
-  if(panel){calling(dt);lampAt();racing(dt);const f=$('.floor');if(f){rave(was,true);f.getContext('2d').drawImage(cv,0,-62)}return}
+  if(panel){calling(dt);lampAt();racing(dt);shooting(dt);const f=$('.floor');if(f){rave(was,true);f.getContext('2d').drawImage(cv,0,-62)}return}
   if(scene===0&&cam===0&&mood!==3)knocking(dt);if(mood!==3){eating(dt);raiding(dt)}if(scene===2)party=Math.max(0,party-dt);
   drinking(dt);if(me.lie>0)me.lie-=dt;
-  if(dive>=0){dive+=dt/1.15;if(dive>=1)sink()}
+  if(dive>=0){dive+=dt/1.15;if(dive>=1){if(scene===6){dive=-1;home()}else sink()}}
   if(mood===3)swimming(dt);else{walk(dt);cheer=Math.max(0,cheer-dt);if(nut>=0)nut+=dt;if(plop>0&&(plop-=dt)<=0)nut=0}
   const to=mood===3?1:0;flood=calm.matches?to:clamp(flood+(to>flood?dt*1.4:-dt*1.8));
   if(cam!==scene){const d=dt/.75;cam=scene>cam?Math.min(scene,cam+d):Math.max(scene,cam-d);if(cam===scene)place()}
@@ -603,7 +610,7 @@ function draw(t,dt){
   if(flood<1){const fl=Math.floor(cam),off=Math.round((fl+smooth(0,1,cam-fl))*W),here=to===0&&cam===scene;
     if(cam<1){g.save();g.translate(off,0);g.beginPath();g.rect(0,0,W,H);g.clip();room(was);toilet(was);decor(false);
       if(dive>=0)leap(dive);else if(here)stand();decor(true);g.restore()}
-    if(cam===3)ride(was,dt);if(cam===4)rave(was,here);if(cam===5)wash(was,here);
+    if(cam===3)ride(was,dt);if(cam===4)rave(was,here);if(cam===5)wash(was,here);if(cam===6)sunny(here);
     if(cam>1&&cam<=2){g.save();g.translate(off-2*W,0);g.beginPath();g.rect(0,0,W,H);g.clip();street(was,here);g.restore()}
     if(cam>0&&cam<2){g.save();g.translate(off-W,0);g.beginPath();g.rect(0,0,W,H);g.clip();pub(was);
       const who=SEAT.map((b,i)=>[2+b,()=>seat(b,i)]);if(here)who.push([me.a+me.b,stand]);who.sort((p,q)=>p[0]-q[0]).forEach(p=>p[1]());g.restore()}}
@@ -614,13 +621,15 @@ function draw(t,dt){
 }
 const hole=$('#hole'),room$=cv.parentNode;
 /* 누를 수 있는 것: 공간, 화면 위치, 크기 */
-const SPOT={door:[0,()=>P(0,4.45,28),34,66],wc:[1,()=>P(4.97,0,25),30,60],tap:[1,()=>P(1,2.45,20),44,40],arc0:[1,()=>P(CAB[0]+.4,.9,23),18,52],arc1:[1,()=>P(CAB[1]+.4,.9,23),18,52],exit:[1,()=>P(0,4.95,25),30,60],pub:[2,()=>{const [u,v]=P(nearPub(),0,11),[x,y]=eye();return[u+x,v+y]},30,34],shopdoor:[2,()=>{const [u,v]=P(nearShop(),0,11),[x,y]=eye();return[u+x,v+y]},30,34],hole:[0,()=>mood===3?[140,14]:BOWL(),46,46],
+const SPOT={door:[[0,6],()=>P(0,4.45,28),34,66],wc:[1,()=>P(4.97,0,25),30,60],tap:[1,()=>P(1,2.45,20),44,40],arc0:[1,()=>P(CAB[0]+.4,.9,23),18,52],arc1:[1,()=>P(CAB[1]+.4,.9,23),18,52],exit:[1,()=>P(0,4.95,25),30,60],pub:[2,()=>{const [u,v]=P(nearPub(),0,11),[x,y]=eye();return[u+x,v+y]},30,34],shopdoor:[2,()=>{const [u,v]=P(nearShop(),0,11),[x,y]=eye();return[u+x,v+y]},30,34],hole:[[0,6],()=>mood===3?[140,14]:BOWL(),46,46],
   drum:[0,()=>P(3.4,5.5,10),40,30],tile:[0,()=>P(1.5,0,62),44,36],phone:[2,()=>onRoad(nearDoor(15.8),.5,17),34,44],stall:[0,()=>P(1.12,2.05,25),34,46],chips:[2,()=>onRoad(nearChips(),0,11),30,34],bookies:[2,()=>onRoad(nearBookies(),0,11),30,34],
-  stop:[2,()=>onRoad(nearDoor(STOP)+.7,6.95,30),30,50],late:[2,()=>onRoad(nearLate(),0,11),30,34],
+  stop:[2,()=>onRoad(nearDoor(STOP)+.7,6.95,30),30,50],booth:[2,()=>onRoad(nearDoor(5.3),.85,18),34,46],late:[2,()=>onRoad(nearLate(),0,11),30,34],
   bell:[3,()=>[252,113],30,34],desk:[4,()=>P(2.9,1.35,18),60,36],out:[[4,5],()=>P(0,4.95,25),30,60],washer:[5,()=>P(3.65,1,14),30,40]};
 const HIDE={drum:()=>!using('drum'),late:()=>!four()};
 function onRoad(a,b,z){const [u,v]=P(a,b,z),[x,y]=eye();return[u+x,v+y]}
+let turned=false;
 function place(){
+  if(turned!==flip()){turned=!turned;document.body.classList.toggle('flip',turned);portrait();bgm()}
   const k=cv.clientWidth/W,wide=id=>Math.max(44,SPOT[id][2]*k);
   /* 바의 버튼은 한 줄로 늘어서 있어서, 겹치면 서로 반씩 밀어낸다 */
   const row=['exit','tap','arc0','arc1','wc'],mid={};row.forEach(id=>mid[id]=SPOT[id][1]()[0]*k);
@@ -641,12 +650,12 @@ function say(i){hush();const v=GAMES[i];if(!v||!v.href)return openGame(i);const 
 const ro=new ResizeObserver(place);ro.observe(cv);
 const moods=[0,1,2,3].map(i=>$('#m'+i));
 function set(m){if(m<3)was=m;mood=m;x=HOUR[m];dive=-1;cv.parentNode.classList.toggle('sea',m===3);bgm();moods.forEach((b,i)=>b.setAttribute('aria-pressed',i===m));place()}
-const plunge=()=>{if(calm.matches)sink();else dive=0};
+const plunge=()=>{if(calm.matches)scene===6?home():sink();else dive=0};
 const pick=i=>{close();if(out!==null&&out>=0)return;if(i===3){if(mood!==3)sink()}else if(mood===3){was=i;rise(false)}else set(i)};
 moods.forEach((b,i)=>b.addEventListener('click',()=>pick(i)));
 const act=(id,f)=>$('#'+id).addEventListener('click',()=>{if(cam!==scene)return;if(id==='hole'&&mood===3){if(swim.cy>20)swim.up=true;else rise(false);return}if(busy())return;cheer=0;f()});
 act('hole',()=>go(3.65,2.3,plunge));
-act('door',()=>go(.55,4.45,()=>enter(1)));
+act('door',()=>go(.55,4.45,()=>scene===6?cut(6):enter(1)));
 act('wc',()=>go(4.97,.5,()=>enter(0)));
 act('exit',()=>go(.5,4.95,()=>enter(2)));
 act('pub',()=>go(nearPub(),.95,()=>enter(1)));
@@ -660,6 +669,7 @@ act('drum',()=>go(3.4,4.9,()=>openPanel('drum')));
 act('tile',()=>go(2.9,2.6,()=>openPanel('wall')));
 act('phone',()=>go(nearDoor(15.8),1.35,()=>openPanel('phone')));
 act('stop',()=>go(nearDoor(STOP),7.1,hail));
+act('booth',()=>go(nearDoor(5.25),1.3,()=>openPanel('photo')));
 act('late',()=>go(nearLate(),.95,()=>cut(5)));
 act('bell',()=>cut(2));
 act('desk',()=>go(2.9,2.25,()=>openPanel('drum')));
@@ -695,7 +705,7 @@ function card(){let e=$('#card');if(e)e.remove();if(!arcade||arcade.run)return;c
   b.textContent=L(m.done?'again':'go');b.addEventListener('click',()=>{arcade=fresh(m.i);arcade.run=true;if(m.i)choreo(arcade);card();place();cv.focus({preventScroll:true})});
   d.append(p,b);e.append(d);room$.append(e);$('#talk').textContent=p.textContent;b.focus({preventScroll:true})}
 function finish(won){const m=arcade;m.run=false;m.done=true;m.won=won;best[m.i]=Math.max(best[m.i],m.s);earn(won);scores();blip(won?990:180);card();place()}
-function close(){if(!arcade&&!panel)return;const back=arcade?'#arc'+arcade.i:{shop:'#shopdoor',drum:scene===4?'#desk':'#drum',phone:'#phone',wall:'#tile',race:'#bookies'}[panel];if(panel==='race')settle();arcade=null;panel='';phone.call=null;card();const e=$('.panel');if(e)e.remove();room$.classList.remove('open');$('#card')?.remove();place();const b=$(back);(b.hidden?cv:b).focus({preventScroll:true})}
+function close(){if(!arcade&&!panel)return;const back=arcade?'#arc'+arcade.i:{shop:'#shopdoor',drum:scene===4?'#desk':'#drum',phone:'#phone',wall:'#tile',race:'#bookies',photo:'#booth'}[panel];shoot=null;if(panel==='race')settle();arcade=null;panel='';phone.call=null;card();const e=$('.panel');if(e)e.remove();room$.classList.remove('open');$('#card')?.remove();place();const b=$(back);(b.hidden?cv:b).focus({preventScroll:true})}
 $('#quit').addEventListener('click',close);
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function playing(t,dt){const m=arcade;(m.i?dance:cross)(m,dt);sway(t);if(!m.i&&m.run&&m.left<=0){m.left=0;finish(Math.min(5,m.s))}if(arcade===m){const h=headline(),e=$('#where');if(e.textContent!==h)e.textContent=h}}
@@ -745,7 +755,7 @@ function dance(m,dt){
 const drum={on:false,bpm:126,p:['1000100010001000','0000100000001000','0010001000100010','1020010030100200'],cut:100,off:[0,0,0,0]},TOP=[1,1,1,3];
 const drumming=()=>drum.on&&mood!==3&&(using('drum')||scene===4);
 function playDrum(s,t){const i=s%16,v=drum.p.map((r,j)=>drum.off[j]?0:+r[i]);
-  if(v[0]){const o=tone('sine',170,t,1,.34,A.club);o.frequency.exponentialRampToValueAtTime(44,t+.1)}
+  if(v[0]){const o=tone('sine',170,t,1,.34,A.club);fall(o,170,44,t,.1,.34)}
   if(v[1]){noise(t,.34,.15,1800);tone('triangle',190,t,.3,.09,A.club)}
   if(v[2])noise(t,.24,.05,8000);
   if(v[3]){const f=A.c.createBiquadFilter();f.type='lowpass';f.Q.value=13;f.frequency.setValueAtTime(500+v[3]*900,t);f.frequency.exponentialRampToValueAtTime(220,t+.17);f.connect(A.club);tone('sawtooth',hz([0,0,7,12][v[3]]+12),t,.32,.2,f)}
@@ -838,7 +848,7 @@ function doodle(e){
 
 /* ---------- 화면을 덮는 판: 가게, 드럼머신, 전화, 벽 ---------- */
 let panel='';
-const PANEL={shop:()=>stock(),drum:machine,phone:handset,wall:doodle,race:bookies};
+const PANEL={shop:()=>stock(),drum:machine,phone:handset,wall:doodle,race:bookies,photo:booth};
 function openPanel(k){if(panel)return;panel=k;held=null;hush();$('#note').hidden=true;const e=document.createElement('div');e.id=k==='shop'?'shop':'kit';e.className='panel '+k;e.setAttribute('role','group');e.setAttribute('aria-label',L('panel')[k]);room$.append(e);room$.classList.add('open');PANEL[k](e);place();$('#quit').focus({preventScroll:true})}
 function redraw(){const e=$('#kit');if(!e)return;e.replaceChildren();e.setAttribute('aria-label',L('panel')[panel]);PANEL[panel](e)}
 
@@ -850,8 +860,8 @@ function morning(){const left=ITEMS.filter(v=>v.lost===1&&!(v.id in own)),v=left
 
 /* ---------- 암전으로 넘어가는 곳: 3 버스, 4 창고, 5 빨래방 ---------- */
 let fade=null,wait=null;const trip={t:0,d:0},STOP=10;
-function arrive(n){const from=scene,fled=raid.on;doors(n,from);scene=cam=n;hot='';held=null;wait=null;cheer=0;hush();
-  Object.assign(me,n===2?(from===5?{a:nearLate(),b:.95}:{a:nearDoor(STOP),b:7.1}):n===5?{a:.6,b:4.4}:{a:.6,b:4.95},{path:[],then:null,back:false,lie:0});
+function arrive(n){const from=scene,fled=raid.on;doors(n,from);if(mood===3){set(was);flood=0;wet=false}scene=cam=n;hot='';held=null;wait=null;cheer=0;hush();
+  Object.assign(me,n===2?(from===5?{a:nearLate(),b:.95}:{a:nearDoor(STOP),b:7.1}):n>4?{a:.6,b:4.4}:{a:.6,b:4.95},{path:[],then:null,back:false,lie:0});
   if(n===2){ca=me.a;Object.assign(car,{a:ca-14,v:0,hit:false});bus.a=ca+24;bus.v=6}if(n===3)trip.t=0;place();if(from===4&&fled){note(raid.t<-1?L('caught')(raid.fine):L('fled'),4000)}}
 function cut(n){if(fade)return;me.path=[];me.then=null;held=null;wait=null;if(calm.matches)return arrive(n);fade={t:0,n,done:false}}
 function fading(dt){if(!fade)return;fade.t+=dt/.4;if(fade.t>=1&&!fade.done){fade.done=true;arrive(fade.n)}if(fade.t>=2){fade=null;return}
@@ -1029,7 +1039,7 @@ function abyss(t){ /* 바다 좌표로 옮긴 다음 부른다. 어두울수록 
     if(a>0){g.globalAlpha=a;oval(X,Y,20,14,'#0d2350');oval(X-e*22,Y,6,9,'#0d2350');g.fillStyle='#01040f';g.fillRect(e>0?X+2:X-18,Y+1,16,7);g.fillStyle='#ffffff';for(let i=0;i<5;i++){const x=e>0?X+3+i*3:X-5-i*3;g.fillRect(x,Y+1,1,3);g.fillRect(x+e,Y+5,1,3)}g.fillRect(X+e*8-1,Y-6,3,3);for(let i=0;i<16;i++)g.fillRect(Math.round(X+e*(10+i*.9)),Math.round(Y-13-Math.sin(i/5)*3),1,1);g.globalAlpha=1}
     g.globalAlpha=.3;oval(f.x,f.y,6,6,'#ff5a00');g.globalAlpha=1;oval(f.x,f.y,2,2,'#ffd23a')}
   if(cy>DEEP-H-120){if(!shade){shade=document.createElement('canvas');shade.width=20;shade.height=33;const q=shade.getContext('2d');q.drawImage(sprite(0,false,false,0,2,[]),0,0);q.globalCompositeOperation='source-in';q.fillStyle='#0a2458';q.fillRect(0,0,20,33)}
-    g.fillStyle='#030a1c';g.fillRect(0,DEEP-12,W,12);for(let i=0;i<9;i++){const x=8+i*31+Math.round(rnd(i)*8),y=DEEP-9+(i%2)*4-Math.round(Math.abs(Math.sin(t*2.2))*(2+rnd(i+3)*2));g.drawImage(shade,x-10,y-33);g.fillStyle='#ffffff';if(rnd(i+Math.floor(t*2))>.05){g.fillRect(x-3,y-18,1,1);g.fillRect(x+2,y-18,1,1)}}}
+    g.fillStyle='#030a1c';g.fillRect(0,DEEP-12,W,12);gate(see);for(let i=0;i<8;i++){const x=8+i*29+Math.round(rnd(i)*8),y=DEEP-9+(i%2)*4-Math.round(Math.abs(Math.sin(t*2.2))*(2+rnd(i+3)*2));g.drawImage(shade,x-10,y-33);g.fillStyle='#ffffff';if(rnd(i+Math.floor(t*2))>.05){g.fillRect(x-3,y-18,1,1);g.fillRect(x+2,y-18,1,1)}}}
 }
 function gauge(){
   if(swim.cy>30){g.fillStyle='#ffffff';for(let i=0;i<5;i++)g.fillRect(140-i,8+i,i*2+1,1)}
@@ -1041,11 +1051,96 @@ function deep(dt){ /* 숨, 줍기, 부딪히기. 물 밖으로 나가면 true */
   for(const v of swim.loot)if(!v.got&&hit(v.x,v.y,17)){v.got=true;swim.bag+=v.n;blip(880+v.n*110)}
   if(!swim.sting){for(const j of swim.jel)if(hit(j.x,j.y,15)){swim.air-=.12;swim.sting=1.2;blip(160,'sawtooth')}if(hit(swim.fish.x,swim.fish.y,16)){swim.air-=.35;swim.sting=2;swim.y-=30;blip(70,'sawtooth')}}
   swim.air=swim.y>190?swim.air-dt/24:Math.min(1,swim.air+dt/2);
+  if(fade)return false;if(hit(...GATE,20)){through();return true}
   if(swim.air<=0){rise(false);me.lie=2;note(L('drown'));return true}
   if(swim.y<42&&swim.bag){rise(true);return true}
   if(swim.y<30&&swim.up){rise(false);return true}
   const h=L('where')[3]+(swim.y>190||swim.bag?' · '+L('dive')(Math.round(swim.y/10),swim.bag):''),e=$('#where');if(e.textContent!==h)e.textContent=h;
 }
+/* ---------- 뒤집힌 방: 심해 바닥의 문으로 들어간다. 틀은 어둡고 방은 밝고 음악은 거꾸로 나온다. 변기로 뛰어들면 돌아온다 ---------- */
+const GATE=[252,DEEP-32],flip=()=>scene===6,HAPPY=4;
+function gate(see){const [x,y]=GATE,a=Math.max(.35,see(x,y,130));g.globalAlpha=a*.25;oval(x,DEEP-9,20,4,'#fff6d0');g.globalAlpha=a;g.fillStyle='#fff6d0';g.fillRect(x-11,y-22,22,43);g.fillStyle='#ff5a00';g.fillRect(x-9,y-20,18,41);g.fillStyle='#111111';g.fillRect(x+4,y+1,2,4);g.globalAlpha=1}
+function through(){const n=swim.bag;swim.bag=0;if(n)earn(n);cut(6)}
+function home(){flood=1;swim.cy=0;Object.assign(swim,{x:140,y:40,r:0,got:0,bag:0});scene=cam=0;doors(0,6);plop=.8;Object.assign(me,{a:3.65,b:2.3,path:[],then:null,back:false});place()}
+function sunny(here){
+  const S={bg:'#d8ecff',e:'#ffffff',e2:'#d9e6f2',line:'#ff9ec0',line2:'#f27fa8'},h=ROW*Zt,t=calm.matches?0:performance.now()/1000,L=(b0,b1,z0,z1,c)=>poly([P(0,b0,z1),P(0,b1,z1),P(0,b1,z0),P(0,b0,z0)],c),R=(a0,a1,z0,z1,c)=>poly([P(a0,0,z1),P(a1,0,z1),P(a1,0,z0),P(a0,0,z0)],c);
+  g.fillStyle=S.bg;g.fillRect(0,0,W,H);L(0,N,0,h,'#ffe3ec');R(0,N,0,h,'#fff1f5');
+  for(let i=0;i<6;i++)for(let k=0;k<5;k++){const o=k%2*.5+.25,z=16+k*12;g.fillStyle='#ffc2d4';let [u,v]=P(0,i+o,z);g.fillRect(Math.round(u),Math.round(v),2,2);[u,v]=P(i+o,0,z);g.fillRect(Math.round(u),Math.round(v),2,2)}
+  L(0,N,0,5,'#ffffff');R(0,N,0,5,'#ffffff');
+  for(let a=0;a<N;a++)for(let b=0;b<N;b++)poly([P(a,b),P(a+1,b),P(a+1,b+1),P(a,b+1)],(a+b)%2?'#f6d9a6':'#fbe6be');
+  edge(S);
+  /* 창: 해와 구름 */
+  R(.5,2.5,28,60,'#ffffff');R(.62,2.38,30,58,'#8fd0ff');{const [u,v]=P(2,0,53);oval(u,v,4,4,'#ffd23a');const c=(t*.06)%1.2,[x,y]=P(.8+c,0,40);g.fillStyle='#ffffff';g.fillRect(Math.round(x)-5,Math.round(y),10,3);g.fillRect(Math.round(x)-2,Math.round(y)-2,5,2)}R(1.46,1.54,30,58,'#ffffff');
+  /* 문은 열어도 이 방이다 */
+  L(3.5,5.4,0,54,'#ffffff');if(hot==='door'){L(3.6,5.3,0,52,'#fff1f5');L(3.6,5.3,0,8,'#fbe6be');poly([P(0,3.6,52),P(1.25,3.2,52),P(1.25,3.2),P(0,3.6)],'#5fb4ff')}else{L(3.6,5.3,0,52,'#5fb4ff');L(4.95,5.12,26,30,'#ffffff')}
+  {const [u,v]=P(0,5.75,70);g.save();g.translate(Math.round(u)+62,0);g.scale(-1,1);sign('YA BASS',0,Math.round(v)-31,2,1,'#ff9ec0');g.restore()}
+  /* 거울과 세면대 */
+  L(2.3,3.35,32,55,'#ffffff');L(2.43,3.22,35,52,'#c9ecff');box(0,2.35,14,.8,1,6,['#ffffff','#dcebf5','#eef6fb']);poly([P(.15,2.47,20),P(.65,2.47,20),P(.65,3.23,20),P(.15,3.23,20)],'#bfe4ff');
+  /* 침대 자리 대신 깔개와 화분 */
+  {const [u,v]=P(3.7,4);oval(u,v,44,20,'#ff9ec0');oval(u,v,40,18,'#ffffff');oval(u,v,30,13,'#ffd9e5')}
+  {const [ta,tb]=TOI,c=['#ffffff','#d3e2ec','#e9f3f9'];box(ta+.1,tb,0,.9,.4,34,c);box(ta+.25,tb+.6,0,.6,1.2,12,c);const [x,y]=BOWL();oval(x,y,19,11,'#ff9ec0');oval(x,y-1,16,9,'#ffffff');oval(x,y,11,6,'#0a6cff');oval(x-3,y-1,3,1,'#8fc4ff')}
+  const pot=()=>{const [u,v]=P(5.4,1),X=Math.round(u),Y=Math.round(v)-13;box(5.15,.75,0,.5,.5,9,['#ffffff','#ff9ec0','#ffb8d0']);g.fillStyle='#3fae5a';g.fillRect(X,Y-12,2,14);g.fillRect(X-4,Y-4,4,2);g.fillRect(X+2,Y-7,4,2);[[-4,-15],[4,-15],[0,-19],[0,-11]].forEach(([a,b])=>oval(X+1+a,Y+b,3,3,'#ff5a00'));oval(X+1,Y-15,2,2,'#ffd23a')};
+  pot();if(dive>=0)leap(dive);else if(here)smile();
+  for(let i=0;i<5;i++){const k=(t*.25+rnd(i))%1,x=40+rnd(i+20)*200,y=170-k*150;g.globalAlpha=Math.sin(k*Math.PI)*.8;g.fillStyle='#ffffff';g.fillRect(Math.round(x)-1,Math.round(y),3,1);g.fillRect(Math.round(x),Math.round(y)-1,1,3);g.globalAlpha=1}
+}
+function smile(){const [a,b]=P(me.a,me.b),m=me.path.length>0,d=calm.matches?0:m?Math.floor(me.d*5.2)%2*2:Math.round(kick*3);oval(a,b,8,3,'#d9a96a80');if(!gone)man(a,b-d,m||calm.matches||beat%4<2?0:2,0,me.back,m?1+Math.floor(me.d*2.6)%2:0,HAPPY)}
+
+/* ---------- 공간의 소리: 같은 음악이 방마다 다르게 들린다. f 고음을 깎는 곳, h 저음을 깎는 곳, v 크기, p 좌우, s 타일 울림, l 큰 방 울림 ---------- */
+function space(){
+  const own=drumming()?180*Math.pow(78,drum.cut/100):14000,out=o=>({h:20,v:1,p:0,s:0,l:0,...o,f:Math.min(o.f,own)});
+  if(mood===3)return out({f:14000*Math.pow(.02,swim.cy/1200),l:.25});
+  if(scene===0){if(drumming())return out({f:14000,s:.22});const k=clamp(1-Math.hypot(me.a-.5,me.b-4.45)/4.5),open=hot==='door';return out({f:(mood?420:150)*Math.pow(open?5:2.2,open?1:k),v:.8+.3*k,p:-.35,s:.3})}
+  if(scene===1)return out({f:mood?14000:6000,s:.06});
+  if(scene===2){const d=nearPub()-me.a,k=party>0||midnight()?1:clamp(1-Math.abs(d)/9);return out({f:180*Math.pow(hot==='pub'?14:7,k),v:.4+.6*k,p:clamp(d/7,-1,1)*.8,s:.1})}
+  if(scene===3)return out({f:5200,h:750,v:1.9}); /* 이어폰 */
+  if(scene===4)return out({f:14000,l:.3});
+  if(scene===5)return out({f:2600,h:420,v:1.5,p:.3,s:.3}); /* 벽에 걸린 라디오 */
+  return out({f:14000,s:.15});
+}
+function hall(c,len,fade){const b=c.createBuffer(2,Math.ceil(c.sampleRate*len),c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,fade)}const n=c.createConvolver();n.buffer=b;return n}
+/* 진짜 곡은 통째로 받아서 뒤집는다. 받는 동안과 실패했을 때는 합성음이 거꾸로 나온다 */
+const flipped=[];let spin=null;
+async function rewind(){
+  const i=mood,want=on&&A&&flip()&&!drumming()&&BGM[i].src;if(spin&&(!want||spin.i!==i)){spin.n.stop();spin=null}if(!want||spin)return;
+  if(!flipped[i])flipped[i]=fetch(BGM[i].src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>A.c.decodeAudioData(b)).then(b=>{for(let k=0;k<b.numberOfChannels;k++)b.getChannelData(k).reverse();return b}).catch(()=>null);
+  const b=await flipped[i];if(!b||spin||!on||!flip()||drumming()||mood!==i)return;const n=A.c.createBufferSource();n.buffer=b;n.loop=true;n.connect(A.wall);n.start();spin={n,i};
+}
+
+/* ---------- 증명사진 부스: 네 컷. 사진은 그림이 아니라 찍을 때의 차림으로 저장한다 ---------- */
+let film=[],shoot=null,face=null; /* {f 옷, u 팔, t 취기, h 1 튀김 2 맥주, x 끼어든 것, i 몇 번째, s 흔들림, n 투명} */
+const num=(v,a)=>Number.isInteger(v)&&v>=0&&v<=a;
+const okFace=r=>!!r&&Array.isArray(r.f)&&r.f.every(id=>ITEMS.some(v=>v.id===id&&v.slot!=='room'))&&num(r.u,2)&&num(r.t,6)&&num(r.h,2)&&num(r.x,5)&&num(r.i,3)&&num(r.s,999)&&num(r.n,1);
+function pose(i,x){return{f:fitNow(),u:[0,1,0,2][i],t:glasses(),h:chips?1:tipsy>=.5?2:0,x,i,s:Math.floor(Math.random()*1000),n:gone?1:0}}
+function print(q,r){ /* 60x66 */
+  q.save();q.imageSmoothingEnabled=false;q.fillStyle='#d6d6d1';q.fillRect(0,0,60,66);q.fillStyle='#bdbdb8';for(let x=2;x<60;x+=7)q.fillRect(x,0,2,66);
+  const body=(s,x,y,z,rot=0)=>{q.save();q.translate(30+x,y+33);q.rotate(rot);q.drawImage(s,-10*z,-33,20*z,33*z);q.restore()},tall=['crown','cone','jimmy','plunger','beanie'].some(v=>r.f.includes(v)),y=tall?2:-10;
+  if(r.x===1||r.x===2)body(sprite(1,false,false,0,r.x+1,[]),r.i%2?-20:20,-4,3);
+  if(r.x===5){q.fillStyle='#111111';oval2(q,r.i%2?12:48,24,9,11);q.fillRect(r.i%2?0:36,34,24,32);q.fillStyle='#ffffff';q.fillRect(r.i%2?9:45,22,2,2);q.fillRect(r.i%2?14:50,22,2,2)}
+  const [dx,dy,z,w]=[[0,0,3,0],[0,3,3,0],[-9,2,3,-.16],[-4,-26,5,.05]][r.i],rot=w+(rnd(r.s)-.5)*.1*r.t,X=dx+(rnd(r.s+1)-.5)*r.t*4;
+  if(r.n){q.fillStyle='#ffffff';q.fillRect(24,30,3,3);q.fillRect(36,30,3,3)}
+  else{const s=sprite(r.u,false,false,0,0,r.f);body(s,X,y+dy,z,rot);if(r.t>=3){q.globalAlpha=.3;body(s,X+r.t,y+dy,z,rot);q.globalAlpha=1}
+    if(r.h){const keep=g;g=q;q.save();q.translate(r.i===3?46:49,60);q.scale(2,2);r.h===1?fries(0,0):pint(0,0);q.restore();g=keep}}
+  if(r.x===3){q.fillStyle='#111111';q.fillRect(0,40,26,12);q.fillRect(16,30,14,14);q.fillStyle='#ffffff';q.fillRect(0,42,24,8);q.fillRect(18,32,10,10);q.fillStyle='#111111';q.fillRect(23,35,2,2);q.fillRect(28,37,9,5);q.fillStyle='#c0c0ba';q.fillRect(29,38,7,3)}
+  if(r.x===4){q.fillStyle='#111111';q.fillRect(38,0,14,30);q.fillStyle='#e8c4a4';q.fillRect(40,0,10,28);q.fillStyle='#111111';q.fillRect(43,14,1,14);q.fillRect(46,14,1,14)} /* 누가 커튼 위로 손을 넣었다 */
+  q.restore();const p=q.getImageData(0,0,60,66),d=p.data;for(let i=0;i<d.length;i+=4){const v=clamp(((d[i]*.3+d[i+1]*.59+d[i+2]*.11)-118)*1.25/255+.5)*255;d[i]=d[i+1]=d[i+2]=v}q.putImageData(p,0,0);
+}
+function oval2(q,x,y,a,b){const keep=g,c=q.fillStyle;g=q;oval(x,y,a,b,c);g=keep}
+function portrait(){const q=$('#pic').getContext('2d');q.imageSmoothingEnabled=false;
+  if(flip()){q.fillStyle='#8fd0ff';q.fillRect(0,0,60,66);q.drawImage(sprite(0,false,false,0,HAPPY,[]),0,8,20,25,0,3,60,75)}
+  else if(face)print(q,face);else{q.fillStyle='#ffffff';q.fillRect(0,0,60,66);q.drawImage(sprite(0,true,false),0,8,20,25,0,3,60,75)}}
+function booth(e){
+  const s=document.createElement('div'),b=document.createElement('div'),p=document.createElement('p'),go=document.createElement('button'),back=document.createElement('button');s.className='strip';b.className='bar';p.className='msg';
+  for(let i=0;i<4;i++){const k=document.createElement('button'),c=document.createElement('canvas');c.width=60;c.height=66;c.setAttribute('aria-hidden','true');k.append(c);k.addEventListener('click',()=>{if(!film[i]||shoot)return;face=film[i];portrait();save();develop();p.textContent=$('#talk').textContent=L('hung')});s.append(k)}
+  go.className='hi';go.textContent=L('snap');go.addEventListener('click',()=>{if(shoot)return;film=[];const n=Math.random()<.55?Math.floor(Math.random()*4):-1,x=party>0||midnight()?[1,2,1,2]:[0,0,0,0];if(n>=0)x[n]=[1,2,3,3,4,5][Math.floor(Math.random()*6)];p.textContent='';shoot={t:0,x,lit:0};if(calm.matches){film=x.map((v,i)=>pose(i,v));shoot=null}develop()});
+  back.textContent=L('old');back.addEventListener('click',()=>{face=null;portrait();save();develop()});b.append(go,back);e.append(s,b,p);develop();
+}
+function develop(){$$('.strip button').forEach((k,i)=>{const q=k.firstChild.getContext('2d'),r=film[i];k.disabled=!r||!!shoot;k.setAttribute('aria-label',L('shotn')(i+1));k.setAttribute('aria-pressed',!!r&&r===face);if(shoot&&shoot.lit>0&&i===film.length-1){q.fillStyle='#ffffff';q.fillRect(0,0,60,66)}else if(r)print(q,r);else{q.fillStyle='#111111';q.fillRect(0,0,60,66)}})}
+function shooting(dt){const s=shoot;if(!s)return;if(s.lit>0&&(s.lit-=dt)<=0){if(film.length===4)shoot=null;return develop()}s.t+=dt;if(film.length<4&&s.t>=.7+film.length*.8){film.push(pose(film.length,s.x[film.length]));s.lit=.16;beep(1400,.04,'square',.1);beep(300,.12,'triangle',.12,.05);develop()}}
+/* 거리의 부스 */
+function kiosk(a,S,s){const F=(p,q,z0,z1,c)=>poly([P(a+p,.85,z1),P(a+q,.85,z1),P(a+q,.85,z0),P(a+p,.85,z0)],c),o=hot==='booth';box(a,.1,0,1.5,.75,42,S.car);
+  F(.08,.85,3,31,'#111111');const n=o?2:5;for(let i=0;i<n;i++)F(.08+i*.15,.23+i*.15,11,31,i%2?mix(S.o,'#111111',.25):S.o);
+  F(.98,1.4,8,31,'#111111');for(let i=0;i<4;i++)F(1.06,1.32,9.5+i*5.4,13.5+i*5.4,i%2?'#ffffff':'#c9c9c4');F(0,1.5,33,42,'#111111');const [u,v]=P(a+.2,.85,41);sign('PHOTO',u,v,1,1,'#ffffff')}
+
 const at=e=>{const q=cv.getBoundingClientRect();return[(e.clientX-q.left)/q.width*W,(e.clientY-q.top)/q.height*H]};
 const steer=(X,Y,down)=>{if(!swim.got&&(down||!swim.up)){swim.up=false;swim.tx=clamp(X,14,W-14);swim.sy=clamp(Y,14,H-14);swim.chase=Math.hypot(X-swim.nx,Y+swim.cy-swim.ny)<28}};
 cv.addEventListener('pointerdown',e=>{const [X,Y]=at(e);if(arcade)return touch(X,Y);if(mood===3)return steer(X,Y,true);if(busy()||scene===3)return;
@@ -1057,7 +1152,7 @@ cv.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowL
   if(mood===3){if(!swim.got)Object.assign(swim,{up:false,sy:null,chase:false,tx:clamp(swim.tx+d[0]*26,14,W-14),ty:clamp(clamp(swim.ty+d[1]*26,swim.y-90,swim.y+90),14,DEEP-26)})}else if(!busy()&&scene!==3){cheer=0;const k=scene===2?1.6:.7;go(me.a+(d[0]+d[1])*k,me.b+(d[1]-d[0])*k)}});
 
 /* 프로필 사진: 흑백 */
-{const q=$('#pic').getContext('2d');q.imageSmoothingEnabled=false;q.fillStyle='#ffffff';q.fillRect(0,0,60,66);q.drawImage(sprite(0,true,false),0,8,20,25,0,3,60,75)}
+portrait();
 
 /* 메뉴 */
 const tabs=[$('#tab0'),$('#tab1')],pages=[$('#home'),$('#play')];
@@ -1073,21 +1168,23 @@ $$('[data-g]').forEach(b=>b.addEventListener('click',()=>{const s=b.querySelecto
 
 /* 방문 수와 도토리: 이 브라우저 것만 센다 */
 let acorns=0;
-function save(){try{const v=JSON.parse(localStorage.getItem('hompy')||'{}');v.d=acorns;v.l=lang;v.o=own;v.h=best;v.r={...drum,...kept};v.w=tile;localStorage.setItem('hompy',JSON.stringify(v))}catch(e){}}
+function save(){try{const v=JSON.parse(localStorage.getItem('hompy')||'{}');v.d=acorns;v.l=lang;v.o=own;v.h=best;v.r={...drum,...kept};v.w=tile;v.f=face;localStorage.setItem('hompy',JSON.stringify(v))}catch(e){}}
 try{const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'),v=JSON.parse(localStorage.getItem('hompy')||'{}');
-  v.n=(v.n|0)+1;v.t=v.k===k?(v.t|0)+1:1;v.k=k;localStorage.setItem('hompy',JSON.stringify(v));$('#today').textContent=v.t;$('#total').textContent=v.n;acorns=v.d|0;for(const t of ITEMS)if(v.o&&t.id in v.o)own[t.id]=v.o[t.id]?1:0;best=[0,1].map(i=>v.h?.[i]|0);if(okTile(v.w))tile=v.w;if(v.r){drum.on=!!v.r.on;drum.bpm=clamp(v.r.bpm|0||126,90,180);drum.cut=Number.isFinite(v.r.cut)?clamp(v.r.cut,0,100):100;if(Array.isArray(v.r.off))drum.off=[0,1,2,3].map(i=>v.r.off[i]?1:0);if(v.r.p?.length===4&&v.r.p.every((q,i)=>typeof q==='string'&&(i<3?/^[01]{16}$/:/^[0-3]{16}$/).test(q)))drum.p=[...v.r.p]}$('#acorns').textContent=acorns}catch(e){}
+  v.n=(v.n|0)+1;v.t=v.k===k?(v.t|0)+1:1;v.k=k;localStorage.setItem('hompy',JSON.stringify(v));$('#today').textContent=v.t;$('#total').textContent=v.n;acorns=v.d|0;for(const t of ITEMS)if(v.o&&t.id in v.o)own[t.id]=v.o[t.id]?1:0;best=[0,1].map(i=>v.h?.[i]|0);if(okTile(v.w))tile=v.w;if(okFace(v.f)){face=v.f;portrait()}if(v.r){drum.on=!!v.r.on;drum.bpm=clamp(v.r.bpm|0||126,90,180);drum.cut=Number.isFinite(v.r.cut)?clamp(v.r.cut,0,100):100;if(Array.isArray(v.r.off))drum.off=[0,1,2,3].map(i=>v.r.off[i]?1:0);if(v.r.p?.length===4&&v.r.p.every((q,i)=>typeof q==='string'&&(i<3?/^[01]{16}$/:/^[0-3]{16}$/).test(q)))drum.p=[...v.r.p]}$('#acorns').textContent=acorns}catch(e){}
 
 /* ---------- 소리: BGM에 파일이 없으면 합성음 ---------- */
 let A=null,on=false;
-const real=()=>!!BGM[mood].src&&!drumming();
+const real=()=>!!BGM[mood].src&&!drumming()&&(!flip()||!!spin);
 const tapes=BGM.map(t=>{if(!t.src)return null;const a=new Audio(t.src);a.loop=true;a.preload='none';return a});
-function bgm(){tapes.forEach((a,i)=>{if(!a)return;if(on&&i===mood&&!drumming()&&!raid.on)a.play().catch(()=>{});else a.pause()})}
+function bgm(){tapes.forEach((a,i)=>{if(!a)return;if(on&&i===mood&&!drumming()&&!raid.on&&!flip())a.play().catch(()=>{});else a.pause()});rewind()}
 function build(){
   const c=new (window.AudioContext||window.webkitAudioContext)();
   const G=(v,to)=>{const n=c.createGain();n.gain.value=v;n.connect(to);return n};
   const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.12;
   const master=G(.6,c.destination);comp.connect(master);
-  const wall=c.createBiquadFilter();wall.type='lowpass';wall.frequency.value=110;wall.Q.value=.8;wall.connect(comp);
+  const wall=c.createBiquadFilter();wall.type='lowpass';wall.frequency.value=110;wall.Q.value=.8;
+  const thin=c.createBiquadFilter(),room=G(1,comp),pan=c.createStereoPanner?c.createStereoPanner():G(1,room);thin.type='highpass';thin.frequency.value=20;if(pan.pan)pan.connect(room);wall.connect(thin);thin.connect(pan);
+  const tile=hall(c,.5,3),big=hall(c,1.8,2.5),ts=G(0,tile),bs=G(0,big);tile.connect(comp);big.connect(comp);pan.connect(ts);pan.connect(bs);
   const club=G(1,wall);
   const dist=c.createWaveShaper(),cur=new Float32Array(2048);
   for(let i=0;i<2048;i++)cur[i]=Math.tanh((i/1023.5-1)*9);
@@ -1105,23 +1202,26 @@ function build(){
   const air=c.createBufferSource(),af=c.createBiquadFilter();air.buffer=nb;air.loop=true;af.type='lowpass';af.frequency.value=380;
   air.connect(af);af.connect(G(.12,pad));air.start();
   tapes.forEach(a=>{if(a)c.createMediaElementSource(a).connect(wall)}); /* 진짜 곡도 벽을 통과한다 */
-  return{c,G,wall,club,dist,delay,nb,pad,master};
+  return{c,G,thin,room,pan,ts,bs,comp,wall,club,dist,delay,nb,pad,master};
 }
-function env(t,v,len,to){const n=A.c.createGain();n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0008,t+len);n.connect(to);return n}
+function env(t,v,len,to){const n=A.c.createGain();if(flip()&&to!==A.master){n.gain.setValueAtTime(.0008,t);n.gain.exponentialRampToValueAtTime(v,t+len);n.gain.linearRampToValueAtTime(0,t+len+.015)}else{n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.0008,t+len)}n.connect(to);return n}
 function tone(type,f,t,v,len,to){const o=A.c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=-60*tipsy;o.connect(env(t,v,len,to));o.start(t);o.stop(t+len+.02);return o}
 function noise(t,v,len,hz){const s=A.c.createBufferSource(),f=A.c.createBiquadFilter();s.buffer=A.nb;f.type='highpass';f.frequency.value=hz;s.connect(f);f.connect(env(t,v,len,A.club));s.start(t,Math.random());s.stop(t+len+.02)}
+/* 북이 떨어지는 음. 뒤집힌 방에서는 올라간다 */
+function fall(o,a,b,t,d,len){if(flip()){o.frequency.cancelScheduledValues(0);o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(a,t+len)}else o.frequency.exponentialRampToValueAtTime(b,t+d)}
 const RIFF=[0,0,12,0,7,0,10,12,0,3,12,0,7,15,10,3], hz=n=>55*Math.pow(2,n/12);
 function play(s,t){
+  if(flip())s=63-s%64;
   if(drumming())return playDrum(s,t);
-  const a=Math.max(warpAt(x),[0,.4,.8,.8,1,.6][scene]),k=s%4===0;
+  const a=Math.max(warpAt(x),[0,.4,.8,.8,1,.6,.8][scene]),k=s%4===0;
   if(gabAt(x)){
-    if(k){const o=tone('sine',340,t,1,.3,A.dist);o.frequency.exponentialRampToValueAtTime(52,t+.11)}
+    if(k){const o=tone('sine',340,t,1,.3,A.dist);fall(o,340,52,t,.11,.3)}
     if(s%4===2)noise(t,.3,.05,7000);
     if(s%2===0){const n=[0,0,3,0,0,6,5,3][(s>>1)%8];tone('sawtooth',hz(n+24),t,.13,.13,A.club);tone('sawtooth',hz(n+24)*1.012,t,.13,.13,A.club)}
     return;
   }
   if(x>=4.6){if(swim.cy>600&&s%8===0)tone('sine',46,t,.5*clamp((swim.cy-600)/500),.5,A.wall);return} /* 바닥에서 올라오는 박자 */
-  if(k){const o=tone('sine',150,t,.95,.34,A.club);o.frequency.exponentialRampToValueAtTime(44,t+.1)}
+  if(k){const o=tone('sine',150,t,.95,.34,A.club);fall(o,150,44,t,.1,.34)}
   if(a>.05){
     if(s%4===2)noise(t,.26*a,.07,8000);
     if(s%16===4||s%16===12)noise(t,.2*a,.14,1800);
@@ -1141,7 +1241,6 @@ function tick(){
   while(queue.length&&queue[0]<=t){queue.shift();beat++;if(x<4.6)kick=1}
 }
 let last=0,took=false;
-const muffle=()=>drumming()&&scene!==3?180*Math.pow(78,drum.cut/100):mood===3?14000*Math.pow(.02,swim.cy/1200):scene===0?(drumming()?14000:mood?520:real()?240:110):scene===1?(mood?14000:5000):[14000,340,14000,300][scene-2];
 const eq=$$('#eq i');
 function frame(ms){
   const dt=Math.min(.1,(ms-last)/1000);last=ms;
@@ -1150,7 +1249,7 @@ function frame(ms){
   if(on&&real())tapes[mood].playbackRate=1-tipsy*.05;
   if(on&&A){
     const t=A.c.currentTime;
-    A.wall.frequency.setTargetAtTime(muffle(),t,.12);
+    {const q=space(),u=(p,v)=>p.setTargetAtTime(v,t,.12);u(A.wall.frequency,q.f);u(A.thin.frequency,q.h);u(A.room.gain,q.v);if(A.pan.pan)u(A.pan.pan,q.p);u(A.ts.gain,q.s*q.v);u(A.bs.gain,q.l*q.v)}
     A.club.gain.setTargetAtTime(raid.on||real()||x>=4.6?0:lerp(.55,.8,scene||drumming()?1:warpAt(x)),t,.015);
     A.pad.gain.setTargetAtTime((real()?0:dawnAt(x)*.5),t,.8);
   }
