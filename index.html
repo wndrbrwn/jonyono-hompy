@@ -463,11 +463,14 @@ function draw(t,dt){
 }
 const hole=$('#hole'),room$=cv.parentNode;
 /* 누를 수 있는 것: 공간, 화면 위치, 크기 */
-const SPOT={door:[0,()=>P(0,4.45,28),34,66],wc:[1,()=>P(4.97,0,25),30,60],tap:[1,()=>P(1,2.45,20),44,40],arc0:[1,()=>P(CAB[0]+.4,.9,23),24,52],arc1:[1,()=>P(CAB[1]+.4,.9,23),24,52],exit:[1,()=>P(0,4.95,25),30,60],pub:[2,()=>{const [u,v]=P(nearPub(),0,11),[x,y]=eye();return[u+x,v+y]},30,34],hole:[0,()=>mood===3?[140,14]:BOWL(),46,46]};
+const SPOT={door:[0,()=>P(0,4.45,28),34,66],wc:[1,()=>P(4.97,0,25),30,60],tap:[1,()=>P(1,2.45,20),44,40],arc0:[1,()=>P(CAB[0]+.4,.9,23),18,52],arc1:[1,()=>P(CAB[1]+.4,.9,23),18,52],exit:[1,()=>P(0,4.95,25),30,60],pub:[2,()=>{const [u,v]=P(nearPub(),0,11),[x,y]=eye();return[u+x,v+y]},30,34],hole:[0,()=>mood===3?[140,14]:BOWL(),46,46]};
 function place(){
-  const k=cv.clientWidth/W;
-  for(const id in SPOT){const [s,at,w0,h0]=SPOT[id],el=$('#'+id),[a,b]=at(),w=Math.max(id.startsWith('arc')?30:44,w0*k),h=Math.max(44,h0*k);
-    const out=id==='pub'&&(a<8||a>W-8||b<8||b>H-8);el.hidden=out||s!==scene||cam!==scene||(mood===3&&id!=='hole');el.style.cssText=`width:${w}px;height:${h}px;left:${a*k-w/2}px;top:${Math.max(0,b*k-h/2)}px`}
+  const k=cv.clientWidth/W,wide=id=>Math.max(44,SPOT[id][2]*k);
+  /* 바의 버튼은 한 줄로 늘어서 있어서, 겹치면 서로 반씩 밀어낸다 */
+  const row=['exit','tap','arc0','arc1','wc'],mid={};row.forEach(id=>mid[id]=SPOT[id][1]()[0]*k);
+  for(let n=0;n<60;n++)row.slice(1).forEach((q,i)=>{const p=row[i],d=((wide(p)+wide(q))/2-mid[q]+mid[p])/2;if(d>0){mid[p]-=d;mid[q]+=d}});
+  for(const id in SPOT){const [s,at,,h0]=SPOT[id],el=$('#'+id),[a,b]=at(),w=wide(id),h=Math.max(44,h0*k);
+    const out=id==='pub'&&(a<8||a>W-8||b<8||b>H-8);el.hidden=out||s!==scene||cam!==scene||(mood===3&&id!=='hole');el.style.cssText=`width:${w}px;height:${h}px;left:${(mid[id]??a*k)-w/2}px;top:${Math.max(0,b*k-h/2)}px`}
   const here=L('where')[mood===3?3:scene];$('#where').textContent=here;
   hole.setAttribute('aria-label',L(mood===3?'up':'hole'));
   cv.setAttribute('aria-label',here+'. '+L('keys'));
