@@ -102,10 +102,12 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px}
 .tabs button{width:54px;min-height:44px;background:var(--k);color:#fff;border-radius:0 6px 6px 0}
 .tabs button[aria-selected=true]{background:#fff;color:var(--k)}
 @media(min-width:721px){body{padding-right:70px}}
+@media(max-width:340px){#eq{display:none}.hompy .top,.hompy .bgm{gap:0}.hompy .name{gap:0}}
 @media(max-width:720px){
   body{padding:12px 16px;place-items:start center}
   .hompy{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;margin-top:44px}
   .tabs{left:10px;top:auto;bottom:100%;display:flex}.tabs button{border-radius:6px 6px 0 0;width:64px}
+  .bgm button{flex:none}.bgm>span:first-child{display:none}.main>#play[hidden]{display:none}
   .count{order:0;min-height:24px;justify-content:flex-start}.top.t{order:1}.main{order:2;padding:8px}.me{order:3;padding:8px}
   .me{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px}.me .card{grid-row:1/3}.acorn{padding-top:6px}.card strong{font-size:19px;padding-inline:8px}
   .pane+.pane::before,.pane+.pane::after{display:none}
@@ -1188,7 +1190,7 @@ function estate(s,here){
       /* 계단실 기둥과 홈통 */
       [X0+2.98,X0+11.98,X0+20.98].forEach(a=>{slab(a-.05,a+.17,DK+.02,0,TOP-2,sh(C.w,.15));slab(a+.12,a+.17,DK+.02,0,TOP-2,sh(C.w,.45))});
       slab(X0,X1,0,TOP-6,TOP,C.p);slab(X0,X1,0,TOP-7,TOP-6,sh(C.w,.45));{floor$(X0,X1,0,.3,sh(S.pave,.3));}}
-    floor$(X1,33,-3,0,C.ash);for(let i=0;i<14;i++){const [u,v]=P(X1+.4+rnd(i*3)*6,-2.8+rnd(i+5)*2.6);oval(u,v,4+rnd(i)*7,2,mix(C.ash,i%2?'#000000':'#ffffff',.12))}floor$(X1,33,-.12,0,mix(C.ash,'#000000',.3));for(let a=X1;a<=33;a+=1.65){const [u,v]=P(a,-3),x=Math.round(u),y=Math.round(v);g.fillStyle=S.iron;g.fillRect(x-1,y-34,2,34)}{const o=hot==='gap15';if(o)slab(GAP15-.6,GAP15+.6,-3,0,19,'#ffffff');[[GAP15-.7,GAP15-.35],[GAP15+.7,GAP15+.35]].forEach(([p,q])=>poly([P(p,-3,20),P(q,-2.8,15),P(q,-2.7,2),P(p,-3,0)],mix(S.iron,S.sky,.35)))}for(let q=0;q<104;q++){const A$=X1+q*.0635,[u,v]=P(A$,-3);g.fillStyle=S.iron;for(let z=q%4+(Math.abs(A$-GAP15)<.62?20:0);z<34;z+=4)g.fillRect(Math.round(u),Math.round(v)-z,1,1)}slab(X1,33,-3,33.4,34.4,S.iron);floor$(29.7,29.8,-3,0,mix(C.ash,'#ffffff',.5));
+    floor$(X1,33,-3,0,C.ash);for(let i=0;i<14;i++){const [u,v]=P(X1+.4+rnd(i*3)*6,-2.8+rnd(i+5)*2.6);oval(u,v,4+rnd(i)*7,2,mix(C.ash,i%2?'#000000':'#ffffff',.12))}floor$(X1,33,-.12,0,mix(C.ash,'#000000',.3));for(let a=X1;a<=33;a+=1.65){const [u,v]=P(a,-3),x=Math.round(u),y=Math.round(v);g.fillStyle=S.iron;g.fillRect(x-1,y-34,2,34)}{const o=hot==='gap15';if(o)slab(GAP15-.6,GAP15+.6,-3,0,19,'#ffffff');[[GAP15-.7,GAP15-.35],[GAP15+.7,GAP15+.35]].forEach(([p,q])=>poly([P(p,-3,20),P(q,-2.8,15),P(q,-2.7,2),P(p,-3,0)],mix(S.iron,S.sky,.35)))}bake('wire',sky$(s),()=>{for(let q=0;q<104;q++){const A$=X1+q*.0635,[u,v]=P(A$,-3);g.fillStyle=S.iron;for(let z=q%4+(Math.abs(A$-GAP15)<.62?20:0);z<34;z+=4)g.fillRect(Math.round(u),Math.round(v)-z,1,1)}});slab(X1,33,-3,33.4,34.4,S.iron);floor$(29.7,29.8,-3,0,mix(C.ash,'#ffffff',.5));
     {const k=still?.4:(T$*.55)%1,q=k<.35?k/.35:k<.7?1-(k-.35)/.35:0,a=lerp(29.6,X1+.2,q),[u,v]=P(a,-1.3,Math.sin(q*Math.PI)*9);oval(...P(a,-1.3),3,1,'#00000050');[[30,-1.2,1,k<.12||k>.9],[31.6,-2.1,5,false]].forEach(([a,b,w,run])=>{const [x,y]=P(a,b);oval(x,y,6,2,'#00000050');g.drawImage(sprite(0,false,w===1,run?1:0,w,[w===1?'track':'stripe']),Math.round(x)-8,Math.round(y)-26,16,26)});oval(u,v-2,3,3,'#111111');oval(u,v-2,2,2,'#ffffff')}
     /* 셔터 내린 가게 */
     box(33,-2.4,0,6.6,2.4,36,[mix(S.slate,'#8a8a80',.18),C.w,C.w2]);{const E=(b0,b1,z0,z1,c)=>poly([P(39.6,b0,z1),P(39.6,b1,z1),P(39.6,b1,z0),P(39.6,b0,z0)],c),k=c=>mix(c,'#000000',.2);for(let z=4;z<32;z+=4)E(-2.4,0,z,z+.7,k(C.w2));for(let z=0;z<8;z++)for(let b=0;b<5;b++){const q=-2.4+b*.48+(z%2)*.24;if(q<-.05)E(q,q+.04,z*4,z*4+4,k(C.w2))}E(-2.4,0,31,36,k(C.p));E(-1.9,-1.1,12,22,'#3a2f22');E(-1.8,-1.2,13,21,S.w);[[-2.4,-2.2],[-.2,0]].forEach(([p,q])=>poly([P(33,p,36),P(39.6,p,36),P(39.6,q,36),P(33,q,36)],C.p));poly([P(39.4,-2.4,36),P(39.6,-2.4,36),P(39.6,0,36),P(39.4,0,36)],C.p);
