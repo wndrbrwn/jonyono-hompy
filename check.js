@@ -46,7 +46,18 @@ for (const m of js.matchAll(/\bact\('(\w+)',/g)) {
   if (!new RegExp('[{,\\s]' + m[1] + ':\\[').test(js)) bad.push(`단추의 자리가 SPOT에 없다: ${m[1]}`);
 }
 
-/* 6. 저장소에 올리면 안 되는 것 */
+/* 5-1. 시각으로 문과 할 일을 잠그지 않았는지 */
+for (const line of js.split('\n')) if (/^\s*(const HIDE=|act\()|;act\(/.test(line)) for (const m of line.matchAll(/\b(hour|night|today|midnight|snowing)\(\)/g)) bad.push(`단추가 시각이나 날짜에 묶였다: ${m[0]} ${line.trim().slice(0, 60)}`);
+
+/* 6. 지침: 적힌 이름이 코드에 있는지, 다시 길어지지 않았는지 */
+const guide = fs.readFileSync(path.join(__dirname, 'CLAUDE.md'), 'utf8'), docs = path.join(__dirname, 'docs');
+if (guide.length > 6000) bad.push(`CLAUDE.md가 ${guide.length}자다. 6000자까지. 자세한 것은 docs로 옮긴다`);
+for (const [name, text] of [['CLAUDE.md', guide], ...(fs.existsSync(docs) ? fs.readdirSync(docs).filter(v => v.endsWith('.md')).map(v => ['docs/' + v, fs.readFileSync(path.join(docs, v), 'utf8')]) : [])]) {
+  for (const m of text.matchAll(/`([\w$]+)\([^`]*\)`/g)) if (!new RegExp('(?<![\\w$])' + esc(m[1]) + '(?![\\w$])').test(html)) bad.push(`${name}에 적힌 함수가 코드에 없다: ${m[1]}`);
+  for (const m of text.matchAll(/\]\((?!https?:)([^)#]+)\)/g)) if (!fs.existsSync(path.join(__dirname, path.dirname(name), m[1]))) bad.push(`${name}의 링크가 가리키는 파일이 없다: ${m[1]}`);
+}
+
+/* 7. 저장소에 올리면 안 되는 것 */
 if (/<<<<<<<|>>>>>>>/.test(html)) bad.push('합치다 만 자국이 있다');
 
 if (bad.length) { console.error(bad.map(v => '✗ ' + v).join('\n')); process.exit(1) }
