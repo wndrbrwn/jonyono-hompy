@@ -1,0 +1,4 @@
+#!/bin/sh
+# 커밋하기 전에 index.html을 훑는다. 켜기: git config core.hooksPath .githooks
+command -v node >/dev/null || exit 0
+exec node "$(git rev-parse --show-toplevel)/check.js"
