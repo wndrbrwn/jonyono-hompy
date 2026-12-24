@@ -1359,7 +1359,7 @@ function track(c){const keep=g,m=RACE.run||RACE.last,t=calm.matches?0:performanc
     R(-1,-4,20+st,6,'#111111');R(0,-3,18+st,4,'#d9b48a');if(go||!RACE.run){R(15+st,-10,6,9,'#111111');R(16+st,-9,4,8,'#d9b48a');R(16+st,-13,1,4,'#111111');R(19+st,-13,1,4,'#111111');R(18+st,-7,1,1,'#111111')}
     oval(X+7,Y-8,8,8,'#111111');oval(X+7,Y-8,7,7,SHELL[i]);oval(X+7,Y-7,4,4,'#111111');oval(X+7,Y-7,3,3,SHELL[i])});g=keep}
 
-/* ---------- 패턴 링크: #beat- 뒤에 소리 종류, BPM, 네 줄이 들어 있다. 받은 패턴은 회관를 나가면 사라진다 ---------- */
+/* ---------- 패턴 링크: #beat- 뒤에 소리 종류, BPM, 네 줄이 들어 있다. 받은 패턴은 회관을 나가면 사라진다 ---------- */
 const HOME='https://claude.ai/artifact/De3cxGkPYv9Ws9Cc9YH56F';
 let kept=null;
 const pack=()=>{let n=BigInt(drum.bpm-90+91*drum.kit);drum.p.forEach((r,i)=>[...r].forEach(c=>n=n*(i<3?2n:4n)+BigInt(c)));return'beat-'+n.toString(36)};
