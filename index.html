@@ -203,23 +203,38 @@ const dawnAt=v=>smooth(4.7,5.8,v);
 
 /* ---------- 픽셀 그리기 ---------- */
 const cv=$('#mini'),W=280,H=196,OX=140,OY=82,T=17;
-let g=cv.getContext('2d'); /* 가게 미리보기를 그릴 때만 잠깐 바꾼다 */
+let g=cv.getContext('2d',{willReadFrequently:true}); /* 가게 미리보기를 그릴 때만 잠깐 바꾼다. 작은 네모를 수천 개 칠하니 GPU를 안 쓰는 쪽이 빠르다 */
 const P=(a,b,z=0)=>[OX+(a-b)*T,OY+(a+b)*T/2-z];
 const view=[-1e4,-1e4,1e4,1e4]; /* 보이는 범위. 거리처럼 밖까지 이어지는 그림은 여기서 잘라 낸다 */
 function poly(pts,col){ /* 계단이 그대로 보이게 한 줄씩 채운다 */
   const n=pts.length;let lo=1e9,hi=-1e9,le=1e9,ri=-1e9;for(const p of pts){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1];if(p[0]<le)le=p[0];if(p[0]>ri)ri=p[0]}
   if(ri<view[0]||le>view[2])return;const y0=Math.max(view[1],Math.ceil(lo-.5)),y1=Math.min(view[3],Math.floor(hi-.5));if(y0>y1)return;g.fillStyle=col;
-  const row=(a,b,y)=>{const l=Math.max(view[0],Math.round(a)),r=Math.min(view[2],Math.round(b));if(r>l)g.fillRect(l,y,r-l,1)};
+  /* 바로 윗줄과 자리가 같으면 모아서 한 번에 칠한다. 한 줄씩 칠하면 느리다 */
+  let pl=0,pr=0,py=0,ph=0;
+  const row=(a,b,y)=>{const l=Math.max(view[0],Math.round(a)),r=Math.min(view[2],Math.round(b));if(r<=l)return;if(ph&&l===pl&&r===pr&&y===py+ph){ph++;return}if(ph)g.fillRect(pl,py,pr-pl,ph);pl=l;pr=r;py=y;ph=1};
   for(let y=y0;y<=y1;y++){const c=y+.5;let k=0,a=0,b=0,xs=null;
     for(let i=0;i<n;i++){const p=pts[i],q=pts[i+1===n?0:i+1];if((p[1]<=c)!==(q[1]<=c)){const x=p[0]+(c-p[1])/(q[1]-p[1])*(q[0]-p[0]);if(k===0)a=x;else if(k===1)b=x;else (xs||(xs=[a,b])).push(x);k++}}
     if(!xs){if(k===2)a<b?row(a,b,y):row(b,a,y)}else{xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)row(xs[i],xs[i+1],y)}}
+  if(ph)g.fillRect(pl,py,pr-pl,ph);
 }
-function oval(cx,cy,rx,ry,col){g.fillStyle=col;for(let y=-ry;y<ry;y++){const w=Math.round(rx*Math.sqrt(1-((y+.5)/ry)**2));g.fillRect(Math.round(cx)-w,Math.round(cy)+y,w*2,1)}}
+function oval(cx,cy,rx,ry,col){const X=Math.round(cx),Y=Math.round(cy);g.fillStyle=col;let w0=-1,y0=0,y=-ry;const part=rx%1||ry%1;for(;y<ry;y++){const w=Math.round(rx*Math.sqrt(1-((y+.5)/ry)**2));if(part||w!==w0){if(w0>0)g.fillRect(X-w0,Y+y0,w0*2,y-y0);w0=w;y0=y}}if(w0>0)g.fillRect(X-w0,Y+y0,w0*2,y-y0)}
 function box(a,b,z,da,db,dz,[top,left,right]){
   poly([P(a,b,z+dz),P(a+da,b,z+dz),P(a+da,b+db,z+dz),P(a,b+db,z+dz)],top);
   poly([P(a,b+db,z+dz),P(a+da,b+db,z+dz),P(a+da,b+db,z),P(a,b+db,z)],left);
   poly([P(a+da,b,z+dz),P(a+da,b+db,z+dz),P(a+da,b+db,z),P(a+da,b,z)],right);
 }
+/* 굽기: 안 변하는 그림은 화면보다 조금 넓게 한 번만 그려 두고, 카메라가 그 여유를 벗어나거나 key가 바뀔 때만 다시 그린다.
+   움직이거나 누르면 바뀌는 것은 넣지 않는다. 넣어야 하면 그 값을 key에 더한다 */
+const OVEN={},SPARE=48;
+function bake(id,key,draw,cam$=true){
+  const [ex,ey]=cam$?eye():[0,0],m=cam$?SPARE:0;let o=OVEN[id];
+  if(!o||o.key!==key||Math.abs(ex-o.ex)>m||Math.abs(ey-o.ey)>m){
+    if(!o){const c=document.createElement('canvas');c.width=W+m*2;c.height=H+m*2;o=OVEN[id]={c,q:c.getContext('2d',{willReadFrequently:true})}}
+    const keep=g,v=[...view],q=o.q;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,o.c.width,o.c.height);q.translate(ex+m,ey+m);
+    g=q;view.splice(0,4,-ex-m,-ey-m,W-ex+m,H-ey+m);try{draw(ca-20,ca+21)}finally{g=keep;view.splice(0,4,...v)}Object.assign(o,{key,ex,ey})}
+  g.drawImage(o.c,-o.ex-m,-o.ey-m);
+}
+const sky$=s=>[s,night(),snowing()].join();
 /* 왼벽, 오른벽, 줄눈, 바닥 둘, 도기 셋, 켜진 타일 */
 const SKIN=[
   {bg:'#111111',l:'#26402f',r:'#2f4d39',j:'#182a1f',f:['#5a523c','#544c37'],c:['#dcd6bb','#b7af8e','#8f8766'],o:'#ff5a00',e:'#2b2a22',e2:'#1f1e18',p:['#3f3a22','#4a3a20','#382c18'],m:'#9aa58e',up:['#97884f','#aa9a5c'],tag:'#ff5a00',line:'#ff5a00',line2:'#d94c00'},
@@ -238,7 +253,7 @@ function room(s){
   const lit=(i,k)=>{if(!s||calm.matches)return false;
     if(s===1){const d=i<0?-i-1:i;return (d+k*0)===(beat%N)||((d+N/2)%N)===(beat%N)}
     return rnd(i*7+k*13+(beat>>1)*31)>.84};
-  for(let i=0;i<N;i++)for(let k=0;k<ROW;k++){
+  bake('tile',s?s+'|'+(calm.matches?0:beat):0,()=>{for(let i=0;i<N;i++)for(let k=0;k<ROW;k++){
     const a=[[0,i],[0,i+1]],z=k*Zt;
     poly([P(0,i,z+Zt),P(0,i+1,z+Zt),P(0,i+1,z),P(0,i,z)],S.j);poly([P(0,i+.06,z+Zt-1),P(0,i+1,z+Zt-1),P(0,i+1,z),P(0,i+.06,z)],lit(-i-1,k)?S.on:old(-i-1,k,S.l));
     poly([P(i,0,z+Zt),P(i+1,0,z+Zt),P(i+1,0,z),P(i,0,z)],S.j);poly([P(i,0,z+Zt-1),P(i+.94,0,z+Zt-1),P(i+.94,0,z),P(i,0,z)],lit(i,k)?S.on:old(i,k,S.r));
@@ -247,8 +262,8 @@ function room(s){
     const [ul,ur]=S.up,z0=38,z1=ROW*Zt;poly([P(0,0,z1),P(0,N,z1),P(0,N,z0),P(0,0,z0)],ul);poly([P(0,0,z1),P(N,0,z1),P(N,0,z0),P(0,0,z0)],ur);
     poly([P(0,0,z0),P(0,N,z0),P(0,N,z0-3),P(0,0,z0-3)],'#15231a');poly([P(0,0,z0),P(N,0,z0),P(N,0,z0-3),P(0,0,z0-3)],'#1a2b20');
     for(let i=0;i<22;i++){const L=i%2,q=rnd(i*3)*5.8,h=6+rnd(i+40)*20,w=.12+rnd(i+9)*.3,p=v=>L?[0,v]:[v,0];poly([P(...p(q),z1),P(...p(q+w),z1),P(...p(q+w),z1-h),P(...p(q),z1-h)],mix(L?ul:ur,'#4a3a1a',.25))}}
+  for(let a=0;a<N;a++)for(let b=0;b<N;b++)poly([P(a,b),P(a+1,b),P(a+1,b+1),P(a,b+1)],S.f[(a+b)%2])},false);
   leftover();
-  for(let a=0;a<N;a++)for(let b=0;b<N;b++)poly([P(a,b),P(a+1,b),P(a+1,b+1),P(a,b+1)],S.f[(a+b)%2]);
   /* 바닥에 찬 물 */
   if(!s){const pud=(q,c)=>poly([[1.3-q,3],[2.6,2.4-q],[4.6,2.3-q],[5.7+q*.6,1.4],[5.75+q*.6,4.2],[4.9,5.6+q*.7],[3.1,5.3+q],[2.2,5.7+q*.5],[1.2-q,4.6]].map(p=>P(...p)),c);
     pud(.12,'#6d6547');pud(0,'#39422f');const t=calm.matches?0:performance.now()/900;
@@ -270,7 +285,9 @@ function room(s){
   hollow();onWall();
   /* 칸막이는 미니미보다 앞일 수도 있어서 toilet()에서 그린다 */
 }
-function mix(a,b,k){if(!k)return a;const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),p=h(a),q=h(b);return'#'+p.map((v,i)=>Math.round(lerp(v,q[i],k)).toString(16).padStart(2,'0')).join('')}
+const MIXED=new Map();
+function mix(a,b,k){if(!k)return a;const id=a+b+k;let v=MIXED.get(id);if(!v){if(MIXED.size>6000)MIXED.clear();MIXED.set(id,v=blend(a,b,k))}return v}
+function blend(a,b,k){const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),p=h(a),q=h(b);return'#'+p.map((v,i)=>Math.round(lerp(v,q[i],k)).toString(16).padStart(2,'0')).join('')}
 function edge(S){const h=ROW*Zt;
   poly([P(0,N),P(N,N),P(N,N,-5),P(0,N,-5)],S.line||S.o);poly([P(N,0),P(N,N),P(N,N,-5),P(N,0,-5)],S.line2||S.e2);
   poly([P(0,0,h),P(0,N,h),P(-.22,N,h),P(-.22,-.22,h),P(N,-.22,h),P(N,0,h)],S.e);
@@ -309,14 +326,14 @@ const ROPE=[[1.65,4.95],[1.4,2.6],[2.6,1.4],[4.95,1.65],[5.4,4.2],[4.2,5.4]]; /*
 const SEAT=[1.5,3.4];
 function pub(s){
   const S=PUB[s],h=ROW*Zt,still=calm.matches;g.fillStyle=S.bg;g.fillRect(0,0,W,H);
-  poly([P(0,0,h),P(0,N,h),P(0,N),P(0,0)],S.l);poly([P(0,0,h),P(N,0,h),P(N,0),P(0,0)],S.r);
+  bake('pub',s===1&&!still?'1|'+beat:s,()=>{poly([P(0,0,h),P(0,N,h),P(0,N),P(0,0)],S.l);poly([P(0,0,h),P(N,0,h),P(N,0),P(0,0)],S.r);
   poly([P(0,0,30),P(0,N,30),P(0,N),P(0,0)],S.l2);poly([P(0,0,30),P(N,0,30),P(N,0),P(0,0)],S.r2);
   poly([P(0,0,31),P(N,0,31),P(N,0,29),P(0,0,29)],S.w[0]);for(let i=0;i<8;i++)poly([P(i*.75+.1,0,25),P(i*.75+.62,0,25),P(i*.75+.62,0,5),P(i*.75+.1,0,5)],S.w[2]);
   for(let a=0;a<N;a++)for(let b=0;b<N;b++){let c=s?S.f[(a+b)%2]:S.f[b%2];
     if(s===1&&!still&&a>1){const v=rnd(a*7+b*13+beat*31);if(v>.8)c='#ff5a00';else if(v>.66)c='#ffffff'}
     poly([P(a,b),P(a+1,b),P(a+1,b+1),P(a,b+1)],c)}
   if(!s)for(let i=0;i<N;i++)[[.3,.56,'#26352a'],[.68,.72,'#a8842f'],[.86,.9,'#7a3a30']].forEach(([p,q,c])=>{ /* 술집 카펫 */
-    poly([P(i+p,0),P(i+q,0),P(i+q,N),P(i+p,N)],c);poly([P(0,i+p),P(N,i+p),P(N,i+q),P(0,i+q)],c)});
+    poly([P(i+p,0),P(i+q,0),P(i+q,N),P(i+p,N)],c);poly([P(0,i+p),P(N,i+p),P(N,i+q),P(0,i+q)],c)})},false);
   edge(S);
   /* 축구 머플러 */
   for(let i=0;i<7;i++)poly([P(.3+i*.24,0,56),P(.54+i*.24,0,56),P(.54+i*.24,0,48),P(.3+i*.24,0,48)],i%2?(s?'#ffffff':'#e9e4cf'):s?(s===1?'#ff5a00':'#111111'):'#1f6b3c');
@@ -396,8 +413,9 @@ function street(s,here){
   const [ex,ey]=eye();g.save();g.translate(ex,ey);view.splice(0,4,-ex,-ey,W-ex,H-ey);
   const L=Math.floor(ca)-15,R=Math.floor(ca)+16,band=(b0,b1,c)=>poly([P(L,b0),P(R,b0),P(R,b1),P(L,b1)],c),wall=(a0,a1,z0,z1,c)=>poly([P(a0,0,z1),P(a1,0,z1),P(a1,0,z0),P(a0,0,z0)],c);
   /* 건물: 네 칸에 하나 */
+  bake('wall',[sky$(s),hot,shut(),hour(),s&&!still?beat>>1:0,JSON.stringify(face)].join('|'),(L,R)=>{
   for(let n=Math.floor(L/4);n<=Math.floor(R/4);n++){
-    const k=((n%7)+7)%7,a=n*4,h=80,bar=k===0,c=S.st[0];if(P(a+4.6,-.7)[0]+ex<0||P(a-.4,1)[0]+ex>W)continue;const name={1:'PHOTO',2:'CHIPS',3:'404',4:'BOOKIES',6:'DOTORI'}[k];
+    const k=((n%7)+7)%7,a=n*4,h=80,bar=k===0,c=S.st[0];if(P(a+4.6,-.7)[0]<view[0]||P(a-.4,1)[0]>view[2])continue;const name={1:'PHOTO',2:'CHIPS',3:'404',4:'BOOKIES',6:'DOTORI'}[k];
     poly([P(a,-.7,h+9),P(a+4,-.7,h+9),P(a+4,.12,h),P(a,.12,h)],S.slate);box(a+.3,-.7,h+3,.9,.5,14,[S.sill,c,mix(c,'#000000',.35)]);
     for(let i=0;i<3;i++){const [u,v]=P(a+.45+i*.28,-.5,h+17);g.fillStyle=S.st[1];g.fillRect(Math.round(u),Math.round(v)-3,2,4)}
     wall(a,a+4,0,h,c);wall(a,a+4,h-3,h,S.sill);wall(a,a+.1,0,h,S.slate);
@@ -415,10 +433,13 @@ function street(s,here){
     else{const q=S.shop[k===6?2:k%3];wall(a+.2,a+3.85,0,30,q);wall(a+.4,a+2.5,5,21,shut()?'#1d1f20':(k===6||k===2)&&nt?S.w2:pane);wall(a+1.4,a+1.48,5,21,q);wall(a+2.8,a+3.55,0,21,k===6&&!shut()?(hot==='shopdoor'?S.w2:S.o):(k===2&&hot==='chips'||k===4&&hot==='bookies')&&!shut()?S.w2:k===1&&four()?(hot==='late'?'#ffffff':'#ffe9a8'):s?S.w:'#1d1f20');if(k===6){[.7,1.9].forEach(d=>acorn(...P(a+d,0,11)));wall(a+3.38,a+3.46,9,12,'#111111')}wall(a+.2,a+3.85,0,4.5,mix(q,'#000000',.3));wall(a+.4,a+2.5,4.4,5.4,mix(q,'#ffffff',.25));step$(a+2.75,.85,S);if(name){box(a+.1,0,24,3.85,.26,13,fascia(q));wall(a+.1,a+3.95,21,24,mix(q,'#000000',.5));const [u,v]=P(a+(k===3?.3:k===1?1.3:name.length>5?.35:.8),.26,35);sign(name,u,v,2,1,s===2?(k%3===1?'#111111':k===6?'#111111':'#ffffff'):'#f0ead6')}
       {if(k===1)shopfront(a,S,s,q,nt);if(k===3){wall(a+.3,a+1.05,0,22,'#111111');const o=hot==='lobby';wall(a+.36,a+.99,0,20,o?'#ffffff':s===1?'#c9c9c4':'#9aa0a0');wall(a+.65,a+.7,0,20,'#111111');wall(a+1.12,a+1.2,9,12,S.o);rungs(a+1.7,h,hot==='climb'?(s===2?'#ffffff':S.o):s===2?'#ff5a00':'#a8a49a')}}}
   }
+  });
+  bake('street',sky$(s),(L,R)=>{L=Math.floor(L);const band=(b0,b1,c)=>floor$(L,R,b0,b1,c);
   band(0,2.3,S.pave);band(2.3,2.5,S.kerb);band(2.5,6.6,S.road);band(6.6,6.8,S.kerb);band(6.8,8,S.pave);band(8,22,S.grass);band(0,.32,mix(S.pave,'#000000',.22));for(let n=Math.floor(L/LOOP);n<=Math.floor(R/LOOP);n++)poly([P(n*LOOP+PGATE-.9,8),P(n*LOOP+PGATE+.9,8),P(n*LOOP+PGATE+1.6,22),P(n*LOOP+PGATE-.2,22)],mix(S.pave,'#000000',.1));
   for(let a=L-(((L%2)+2)%2);a<R;a+=2){poly([P(a,0),P(a+.06,0),P(a+.06,2.3),P(a,2.3)],S.kerb)}
+  g.fillStyle=S.dash;for(let j=0;j<11;j++)for(let a=L;a<R;a+=.5){const [u,v]=P(a+(j%2)*.25,2.7+j*.36);if(u>view[0]-6&&u<view[2]+6&&v>view[1]-4&&v<view[3]+4){g.fillRect(Math.round(u),Math.round(v),4,1);g.fillRect(Math.round(u)+3,Math.round(v)+1,2,1)}}
+  });
   if(four())for(let n=Math.floor(L/LOOP);n<=Math.floor(R/LOOP);n++){const a=n*LOOP+6.8;g.globalAlpha=.35;poly([P(a,0),P(a+.75,0),P(a+1.2,1.7),P(a+.2,1.7)],'#ffe9a8');g.globalAlpha=1}
-  g.fillStyle=S.dash;for(let j=0;j<11;j++)for(let a=L;a<R;a+=.5){const [u,v]=P(a+(j%2)*.25,2.7+j*.36);if(u+ex>-6&&u+ex<W+6&&v+ey>-4&&v+ey<H+4){g.fillRect(Math.round(u),Math.round(v),4,1);g.fillRect(Math.round(u)+3,Math.round(v)+1,2,1)}}
   for(let n=Math.floor(L/LOOP);n<=Math.floor(R/LOOP);n++){const [u,v]=P(n*LOOP+MANHOLE,1.6),o=hot==='hatch';oval(u,v,12,6,'#111111');oval(u,v,10,5,o?(s===2?'#ffffff':'#ff5a00'):mix(S.iron,S.kerb,.35));if(!o){g.fillStyle='#111111';for(let j=-2;j<3;j++)g.fillRect(Math.round(u)-6+Math.abs(j),Math.round(v)+j*2-(j>0?1:0),12-Math.abs(j)*2,1)}}
   if(snowing())treads();
   /* 앞뒤 순서가 있는 것들 */
@@ -700,14 +721,16 @@ const SPOT={...Object.fromEntries(ROPE.map(([a,b],i)=>['rope'+i,[13,()=>P(a,b,26
 const HIDE={...Object.fromEntries(ROPE.map((_,i)=>['rope'+i,()=>toll.run>0])),offbell:()=>toll.run>0,out:()=>!!shoot,camera:()=>!!shoot,dip:()=>bath$.fill<.95,piper:()=>!onPitch(),tv:()=>!using('tv'),radio:()=>!using('radio'),drum:()=>!using('drum'),late:()=>!four()};
 function onRoad(a,b,z){const [u,v]=P(a,b,z),[x,y]=eye();return[u+x,v+y]}
 let turned=false;
+const KNOB={};
 function place(){
   if(turned!==flip()){turned=!turned;document.body.classList.toggle('flip',turned);portrait();bgm()}
   const k=cv.clientWidth/W,wide=id=>Math.max(44,SPOT[id][2]*k);
   /* 바의 버튼은 한 줄로 늘어서 있어서, 겹치면 서로 반씩 밀어낸다 */
-  const row=['exit','tap','wc'],mid={};row.forEach(id=>mid[id]=SPOT[id][1]()[0]*k);
-  for(let n=0;n<60;n++)row.slice(1).forEach((q,i)=>{const p=row[i],d=((wide(p)+wide(q))/2-mid[q]+mid[p])/2;if(d>0){mid[p]-=d;mid[q]+=d}});
-  for(const id in SPOT){const [s,at,,h0]=SPOT[id],el=$('#'+id),[a,b]=at(),w=wide(id),h=Math.max(44,h0*k);
-    const off=broad()&&(a<8||a>W-8||b<8||b>H-8)||!!HIDE[id]?.();el.hidden=off||!!arcade||!!tumble||![].concat(s).includes(scene)||cam!==scene||(mood===3&&id!=='hole');const css=`width:${w}px;height:${h}px;left:${(mid[id]??a*k)-w/2}px;top:${Math.max(0,b*k-h/2)}px`;if(el.css!==css)el.style.cssText=el.css=css}
+  const mid={};if(scene===1){const row=['exit','tap','wc'];row.forEach(id=>mid[id]=SPOT[id][1]()[0]*k);
+    for(let n=0;n<60;n++)row.slice(1).forEach((q,i)=>{const p=row[i],d=((wide(p)+wide(q))/2-mid[q]+mid[p])/2;if(d>0){mid[p]-=d;mid[q]+=d}})}
+  for(const id in SPOT){const [s,at,,h0]=SPOT[id],el=KNOB[id]||(KNOB[id]=$('#'+id));
+    if(!(s===scene||s.length&&s.includes(scene))||cam!==scene||arcade||tumble||mood===3&&id!=='hole'){if(!el.hidden)el.hidden=true;continue}
+    const [a,b]=at(),w=wide(id),h=Math.max(44,h0*k),off=broad()&&(a<8||a>W-8||b<8||b>H-8)||!!HIDE[id]?.();if(el.hidden!==off)el.hidden=off;const css=`width:${w}px;height:${h}px;left:${(mid[id]??a*k)-w/2}px;top:${Math.max(0,b*k-h/2)}px`;if(el.css!==css)el.style.cssText=el.css=css}
   const here=L('where')[mood===3?3:scene<3?scene:scene+1];{const h=arcade?headline():panel?L('panel')[panel]:here+(glasses()?' · '+L('beer')(glasses()):''),e=$('#where');if(e.textContent!==h)e.textContent=h}$('#quit').hidden=!arcade&&!panel;
   {const o=$('#out'),v=L([16,19,22,23,25,27].includes(scene)?'outdoor':'outbtn');if(o.getAttribute('aria-label')!==v)o.setAttribute('aria-label',v)}
   hole.setAttribute('aria-label',L(mood===3?'up':'hole'));
@@ -1037,9 +1060,9 @@ const LIT={bg:'#111111',l:'#bdb891',r:'#ccc69f',l2:'#4d6e5c',r2:'#5a7e6a',rim:'#
 const RIG=[['check'],['track'],['bags'],['vest'],['check','bags'],['stripe'],['bare'],['bare','bags'],['track'],['check'],['bare'],['shirt']];
 function rave(s,here){
   const lit=raid.on,S=lit?LIT:RAVE[s],still=calm.matches,o$=openness(),k$=still||lit?0:kick*(o$<.3?.15:.4+.6*o$)*(drop>0?1.7:1),wl=(p,q,z0,z1,c)=>poly([P(0,p,z1),P(0,q,z1),P(0,q,z0),P(0,p,z0)],c),wr=(p,q,z0,z1,c)=>slab(p,q,0,z0,z1,c);
-  g.fillStyle=S.bg;g.fillRect(0,0,W,H);shabby(S,28,71);
+  g.fillStyle=S.bg;g.fillRect(0,0,W,H);bake('hall',s+'|'+lit,()=>{shabby(S,28,71);
   /* 마룻바닥과 배드민턴 선 */
-  for(let b=0;b<N;b+=.3)for(let i=0;i<4;i++){const x=((Math.round(b/.3)*7)%5)*.3+i*1.8-1.2;floor$(Math.max(0,x),Math.min(N,x+1.8),b,b+.3,mix(S.f[Math.round(b/.3+i)%2],'#1a0f06',rnd(b*31+i)>.7?.16:0))}
+  for(let b=0;b<N;b+=.3)for(let i=0;i<4;i++){const x=((Math.round(b/.3)*7)%5)*.3+i*1.8-1.2;floor$(Math.max(0,x),Math.min(N,x+1.8),b,b+.3,mix(S.f[Math.round(b/.3+i)%2],'#1a0f06',rnd(b*31+i)>.7?.16:0))}},false);
   {const l=(p,q,x,y,c=S.ln)=>floor$(p,q,x,y,c);l(.75,.84,1.9,5.7);l(5.5,5.59,1.9,5.7);l(.75,5.59,5.62,5.7);l(.75,5.59,1.9,1.98);l(.75,5.59,3.72,3.8);l(2.2,2.29,1.9,5.7);l(4.05,4.14,1.9,5.7);l(1.2,1.27,1.6,6,S.ln2);l(5.05,5.12,1.6,6,S.ln2);const [u,v]=P(3.15,3.76);for(let i=0;i<90;i++){g.fillStyle=S.ln2;g.fillRect(Math.round(u+Math.cos(i/90*6.283)*26),Math.round(v+Math.sin(i/90*6.283)*13),2,1)}}
   {const L$=S.z;if(L$&&o$>=.3)[[2.3,3.3,0],[4.5,4.3,1]].forEach(([a,b,i])=>{const [u,v]=P(a+(still?0:Math.sin(pos()*Math.PI/8+i*2)*.5),b);g.globalAlpha=drop>0?.6:s?.3:.38;oval(u,v,34,15,L$[drop>0?(beat+i)%2:i]);g.globalAlpha=1})}
   [[1.2,3.4],[2.1,5.7],[4.9,2.6],[3.6,5.2],[5.7,4.6],[1.2,5.5]].forEach(([a,b],i)=>{const [u,v]=P(a,b),x=Math.round(u),y=Math.round(v);if(i%2){g.fillStyle='#111111';g.fillRect(x-1,y-2,7,4);g.fillStyle='#d9d6c8';g.fillRect(x,y-1,4,2);g.fillStyle='#e8a020';g.fillRect(x+4,y-1,1,2)}else{g.fillStyle='#d9d6c8';g.fillRect(x,y,3,1);g.fillRect(x+5,y+2,3,1);g.fillStyle='#ff8a3a';g.fillRect(x+3,y,1,1)}});
@@ -1127,9 +1150,10 @@ function estate(s,here){
   /* 멀리 있는 고층 아파트 */
   [[150,18,24],[196,4,28],[244,30,24],[292,12,28],[338,26,24]].forEach(([x,y,w],i)=>{const X=Math.round(x-ca*1.7),c=mix(S.sky,S.far,.5+i%2*.18);g.fillStyle=c;g.fillRect(X,y,w,170);g.fillStyle=mix(c,'#ffffff',.07);g.fillRect(X,y,1,170);for(let r=0;r<18;r++)g.fillRect(X,y+9+r*7,w,1);g.fillStyle=mix(c,'#000000',.16);g.fillRect(X+w-6,y,6,170);g.fillRect(X,y,w,2);g.fillRect(X+7,y-4,8,4);for(let r=0;r<18;r++)for(let q=0;q<4;q++){const v=rnd(i*97+r*5+q);g.fillStyle=nt&&v>.7?lit:mix(c,'#000000',.24);g.fillRect(X+2+q*4,y+4+r*7,2,3)}});
   outside(S,15,(L,R,see)=>{
-    floor$(L,R,-3,27,S.grass);floor$(L,R,0,2.6,S.pave);floor$(L,R,2.6,2.75,S.kerb);for(let n=Math.floor(L);n<R;n++)for(let q=0;q<14;q++){const k=n*19+q*7,b=3.1+rnd(k)*12.3,[u,v]=P(n+rnd(k+2),b),x=Math.round(u),y=Math.round(v);if(q<1){oval(x,y,9+rnd(k+4)*10,4,mix(S.grass,'#4a3a22',.4));continue}g.fillStyle=mix(S.grass,q%3?'#000000':'#ffffff',q%3?.22:.13);g.fillRect(x,y-2,1,3);g.fillRect(x+2,y-1,1,2);g.fillRect(x-2,y-1,1,2);if(rnd(k+6)>.93&&s<2){g.fillStyle=['#c9c4b2','#c8541a','#8fa0a0'][k%3&3]||'#c9c4b2';g.fillRect(x+4,y,3,2)}}for(let a=Math.ceil(L/2)*2;a<R;a+=2)floor$(a,a+.06,0,2.6,S.kerb);
+    bake('estate',sky$(s),(L,R)=>{floor$(L,R,-3,27,S.grass);floor$(L,R,0,2.6,S.pave);floor$(L,R,2.6,2.75,S.kerb);for(let n=Math.floor(L);n<R;n++)for(let q=0;q<14;q++){const k=n*19+q*7,b=3.1+rnd(k)*12.3,[u,v]=P(n+rnd(k+2),b),x=Math.round(u),y=Math.round(v);if(q<1){oval(x,y,9+rnd(k+4)*10,4,mix(S.grass,'#4a3a22',.4));continue}g.fillStyle=mix(S.grass,q%3?'#000000':'#ffffff',q%3?.22:.13);g.fillRect(x,y-2,1,3);g.fillRect(x+2,y-1,1,2);g.fillRect(x-2,y-1,1,2);if(rnd(k+6)>.93&&s<2){g.fillStyle=['#c9c4b2','#c8541a','#8fa0a0'][k%3&3]||'#c9c4b2';g.fillRect(x+4,y,3,2)}}for(let a=Math.ceil(L/2)*2;a<R;a+=2)floor$(a,a+.06,0,2.6,S.kerb);
     [[5,1.6,15],[18.5,2,20],[24,1.2,12],[37,1.8,17]].forEach(([a,b,w])=>{const [u,v]=P(a,b);oval(u,v,w,Math.round(w*.38),mix(S.pave,'#000000',.22));oval(u+1,v,w-3,Math.round(w*.38)-2,mix(S.sky,S.pave,.35))});
     byway$(S,L,R,FRONT[15].a,mix(S.pave,S.grass,.25),mix(S.kerb,S.grass,.4));floor$(25.15,47,9.5,11.4,mix(S.pave,S.grass,.35));for(const [a,b,w] of [[30,10.6,16],[42.4,10.2,20],[24.2,7.4,12]]){const [u,v]=P(a,b);oval(u,v,w,Math.round(w*.38),mix(S.pave,'#000000',.18));oval(u+1,v,w-3,Math.round(w*.38)-2,mix(S.sky,S.pave,.35))}
+    });
     /* 거리로 돌아가는 골목 */
     slab(-9,2.4,0,0,84,S.st[0]);for(let z=8;z<80;z+=8)slab(-9,2.4,0,z,z+1,mix(S.st[0],'#000000',.16));slab(-9,2.4,0,81,84,S.sill);arch(WAYOUT,s,hot==='wynd');
     /* 복도식 아파트 네 층. 복도가 앞으로 튀어나오고 그 밑은 그늘이다 */
@@ -1275,9 +1299,10 @@ function moor(s,here,dt){
   g.globalAlpha=.45;for(let i=0;i<4;i++){const x=(i*97+T$*3)%(W+120)-60;oval(x,14+i*5,52,6,mix(S.sky,'#ffffff',s===1?.05:.18))}g.globalAlpha=1;
   outside(S,18,(L,R,see,ex,ey)=>{
     const l=Math.floor(L)-2,r=Math.ceil(R)+2,ridge=[];for(let a=l;a<=r;a++)ridge.push(P(a,-3.4,9+Math.sin(a*.37)*6+Math.sin(a*.9)*3));poly([...ridge,P(r,-3.4,-20),P(l,-3.4,-20)],F.hill);
-    floor$(l,r,-3.4,28,F.g);floor$(50,52,2.3,18,F.path);for(let b=2.4;b<17;b+=.8){const [u,v]=P(50+rnd(b*7)*.15,b),[x,y]=P(52,b+.4);oval(u,v,6,3,F.g);oval(x,y,6,3,F.g)}
+    bake('moor',sky$(s),(L,R)=>{const l=Math.floor(L)-2,r=Math.ceil(R)+2;floor$(l,r,-3.4,28,F.g);floor$(50,52,2.3,18,F.path);for(let b=2.4;b<17;b+=.8){const [u,v]=P(50+rnd(b*7)*.15,b),[x,y]=P(52,b+.4);oval(u,v,6,3,F.g);oval(x,y,6,3,F.g)}
     /* 풀, 토탄, 웅덩이: 자리는 번호로 정해진다 */
-    for(let a=l;a<r;a++)for(let j=0;j<9;j++){const k=a*17+j*71,b=j*1.35+3.1+rnd(k)*1.1,[u,v]=P(a+rnd(k+1),b);if(v+ey<0||v+ey>H+14)continue;const t=rnd(k+2);if(t>.88)oval(u,v,13,5,F.peat),oval(u,v-1,12,4,F.g3);else if(t>.76)oval(u,v,16,4,F.g2);else if(t>.3){const x=Math.round(u),y=Math.round(v);g.fillStyle=t>.55?F.g2:F.g3;g.fillRect(x,y-3,1,4);g.fillRect(x+2,y-4,1,5);g.fillRect(x+4,y-2,1,3)}}
+    for(let a=l;a<r;a++)for(let j=0;j<9;j++){const k=a*17+j*71,b=j*1.35+3.1+rnd(k)*1.1,[u,v]=P(a+rnd(k+1),b);if(v<view[1]||v>view[3]+14)continue;const t=rnd(k+2);if(t>.88)oval(u,v,13,5,F.peat),oval(u,v-1,12,4,F.g3);else if(t>.76)oval(u,v,16,4,F.g2);else if(t>.3){const x=Math.round(u),y=Math.round(v);g.fillStyle=t>.55?F.g2:F.g3;g.fillRect(x,y-3,1,4);g.fillRect(x+2,y-4,1,5);g.fillRect(x+4,y-2,1,3)}}
+    });
     [[13,6.2,34,12],[24,4.6,24,8],[44.5,6.4,60,21],[59,4.4,22,8]].forEach(([a,b,w,h],i)=>{const [u,v]=P(a,b);if(u+ex<-70||u+ex>W+70)return;oval(u,v,w,h,F.peat);oval(u,v+1,w-2,h-2,wat);g.fillStyle=mix(wat,'#ffffff',.35);for(let q=0;q<3;q++)g.fillRect(Math.round(u-w*.5+q*w*.4+(still?0:Math.sin(T$+q+i)*3)),Math.round(v-h*.4+q*h*.35),Math.round(w*.25),1)});
     {const [u,v]=P(44.6,6.6),x=Math.round(u),y=Math.round(v);poly([[x-16,y-3],[x+15,y-9],[x+10,y],[x-9,y+3]],s===2?'#111111':'#3a2a1c');poly([[x-12,y-2],[x+11,y-7],[x+7,y-2],[x-8,y+1]],wat)} /* 가라앉은 배 */
     /* 사람이 밟은 길 */
@@ -1394,10 +1419,11 @@ function quay(s,here,dt){
     /* 물은 멀어질수록 안개가 된다 */
     for(let i=11;i>=0;i--)floor$(L,R,-1-i*.8,-.2-i*.8,mix(C.w[i%2],haar,Math.min(1,i/11)));
     for(let a=Math.floor(L);a<R;a+=1.5)for(let j=0;j<3;j++){const k=a*13+j*7,[u,v]=P(a+rnd(k)+(still?0:Math.sin(T$*.7+k)*.15),-1.2-j*1.7);g.fillStyle=mix(C.w[1],'#ffffff',.22-j*.06);g.fillRect(Math.round(u),Math.round(v),5+Math.round(rnd(k)*7),1)}
-    floor$(L,R,0,28,C.q);for(let b=0;b<15;b+=.9){floor$(L,R,b,b+.05,C.q2);const o=(b/.9%2)*.9;for(let a=Math.ceil(L/1.8)*1.8+o;a<R;a+=1.8)floor$(a,a+.06,b,b+.9,C.q2)}
+    bake('quay',sky$(s),(L,R)=>{floor$(L,R,0,28,C.q);for(let b=0;b<15;b+=.9){floor$(L,R,b,b+.05,C.q2);const o=(b/.9%2)*.9;for(let a=Math.ceil(L/1.8)*1.8+o;a<R;a+=1.8)floor$(a,a+.06,b,b+.9,C.q2)}
     floor$(L,R,0,.35,mix(C.q,'#ffffff',.16));floor$(L,R,.35,.42,'#1c1c1a');[2.9,4.1].forEach(b=>{floor$(L,R,b,b+.1,'#1c1c1a');floor$(L,R,b+.1,b+.16,mix(C.q,'#ffffff',.3))});
     [[12,1.8,17],[25,2.2,24],[39.5,1.6,14],[51,2,20]].forEach(([a,b,w])=>{const [u,v]=P(a,b);oval(u,v,w,Math.round(w*.36),mix(C.q,'#000000',.24));oval(u+1,v+1,w-4,Math.round(w*.36)-3,mix(haar,C.q,.4))});
     byway$(S,L,R,FRONT[21].a,mix(C.q,'#000000',.1),mix(C.q,'#ffffff',.3));for(const [a,b,w] of [[14.8,11,22],[28.4,11.8,26],[44.8,9.8,20]]){const [u,v]=P(a,b);oval(u,v,w,Math.round(w*.38),mix(C.q,'#000000',.25));oval(u+1,v,w-3,Math.round(w*.38)-2,mix(S.sky,C.q,.35))}
+    });
     /* 수영장 건물 */
     if(L<10){const c=S.st[0];floor$(L,9.2,-4,0,C.q);{const E=(p,q,y,z,k)=>poly([P(9.2,p,z),P(9.2,q,z),P(9.2,q,y),P(9.2,p,y)],k),k=S.st[2],d=mix(k,'#000000',.2);E(-6,0,0,66,k);poly([P(9.2,0,66),P(9.2,-3,80),P(9.2,-6,66)],k);for(let z=8;z<66;z+=8)E(-6,0,z,z+1,d);for(let z=0;z<8;z++)E(-.3-(z%2)*.2,0,z*8+1,z*8+8,mix(k,S.sill,.45));[-1.9,-3.4].forEach((b,i)=>{E(b-.06,b+.76,17,45,mix(S.sill,'#000000',.25));E(b,b+.7,18.5,44,i?mix(k,'#000000',.4):S.w);if(!i){E(b+.32,b+.38,18.5,44,d);E(b,b+.7,31,32,d)}});E(-.95,-.8,0,64,'#1c1c1a');const [u,v]=P(9.2,-3,70);oval(u,v,4,6,'#111111');for(let i=0;i<5;i++)E(-5+i,-4.8+i+rnd(i)*.2,40-rnd(i)*20,64,d)}slab(-9,9.2,0,0,66,c);for(let z=8;z<64;z+=8)slab(-9,9.2,0,z,z+1,mix(c,'#000000',.15));slab(-9,9.2,0,60,66,S.sill);poly([P(-9,0,66),P(9.2,0,66),P(9.2,-3,80),P(-9,-3,80)],S.slate);
       arch(WAYIN,s,hot==='tube3');[[2.9,0],[6.7,1],[7.9,2]].forEach(([a])=>{slab(a-.06,a+.86,0,17,49,S.sill);slab(a,a+.8,0,18,42,S.w);poly([P(a,0,42),P(a+.8,0,42),P(a+.6,0,48),P(a+.2,0,48)],S.w);slab(a+.37,a+.43,0,18,47,S.fr);slab(a,a+.8,0,30,31,S.fr)});poly([P(7,0,33),P(7.3,0,38),P(7.15,0,26)],'#050505');
@@ -1517,9 +1543,10 @@ function market(s,here,dt){
     const who=[],put=(k,f)=>who.push([k,f]),ln=(p,q,c,w=1)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]))));g.fillStyle=c;for(let i=0;i<=n;i++)g.fillRect(Math.round(lerp(p[0],q[0],i/n)),Math.round(lerp(p[1],q[1],i/n)),w,1)},pix=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)},
       guy=(a,b,w,f,o={})=>{const [u,v]=P(a,b),n=o.n||0;oval(u,v,8,3,'#00000050');g.drawImage(sprite(o.up||0,false,o.back||false,0,w,f),Math.round(u)-10,Math.round(v)-33-n)};
     /* 빈터 바닥 */
-    floor$(L,R,-10,27,gr);for(let n=Math.floor(L);n<R;n++)for(let q=0;q<12;q++){const k=n*17+q*11,[u,v]=P(n+rnd(k),-9+rnd(k+3)*24);if(q<2)oval(u,v,6+rnd(k+1)*12,3,mix(gr,q?'#000000':S.grass,.12));else pix(u,v,1+(q%3),1,mix(gr,q%2?'#000000':'#ffffff',.18))}
+    bake('market',sky$(s),(L,R)=>{floor$(L,R,-10,27,gr);for(let n=Math.floor(L);n<R;n++)for(let q=0;q<12;q++){const k=n*17+q*11,[u,v]=P(n+rnd(k),-9+rnd(k+3)*24);if(q<2)oval(u,v,6+rnd(k+1)*12,3,mix(gr,q?'#000000':S.grass,.12));else pix(u,v,1+(q%3),1,mix(gr,q%2?'#000000':'#ffffff',.18))}
     [[8.4,2.6,19],[20.6,3.2,24],[33.6,2,16],[43.4,3.6,18]].forEach(([a,b,w])=>{const [u,v]=P(a,b);oval(u,v,w,Math.round(w*.38),sh(gr,.3));oval(u+1,v,w-3,Math.round(w*.38)-2,mix(S.sky,gr,.35))});
     byway$(S,L,R,FRONT[26].a,sh(gr,.1),sh(gr,.22));
+    });
     /* 고가도로. 화물차가 지나간다 */
     {const B0=-9.6,B1=-6.6,Z=50;poly([P(L,B1+1.8),P(R,B1+1.8),P(R,B1-.2),P(L,B1-.2)],sh(gr,.28));for(let a=Math.ceil(L/6)*6;a<R;a+=6){box(a-.45,B1-1.6,0,.9,.9,Z-6,[con,con,sh(con,.35)]);box(a-.8,B1-2.4,Z-10,1.6,2.4,5,[con,sh(con,.1),sh(con,.4)]);slab(a-.3,a-.18,B1-.69,4,Z-12,sh(con,.25))}
       slab(L,R,B1,Z-6,Z,sh(con,.12));slab(L,R,B1,Z-6,Z-4.8,sh(con,.4));for(let a=Math.ceil(L/3)*3;a<R;a+=3)slab(a,a+.06,B1,Z-6,Z,sh(con,.4));poly([P(L,B1,Z),P(R,B1,Z),P(R,B0,Z),P(L,B0,Z)],S.road);
@@ -1556,7 +1583,7 @@ function market(s,here,dt){
         const mast=(q,h)=>{const [u,v]=P(a+q,b+1,49),x=Math.round(u),y=Math.round(v);pix(x,y-h,2,h,S.iron);[0,5,10].forEach(j=>pix(x-8+j/2,y-h+3+j,18-j,1,S.iron));ln([x,y-h*.6],[x-16,y+2],S.iron);ln([x,y-h*.6],[x+16,y+8],S.iron);if(still||Math.floor(T$*1.5)%2)oval(x+1,y-h-1,2,2,'#ff3a1a')};mast(5.6,54);[1.1,2.4].forEach(q=>{const [u,v]=P(a+q,b+1.6,49),x=Math.round(u),y=Math.round(v),r=Math.round(kk*1.5);pix(x-1,y-8,2,8,'#111111');poly([[x-3,y-12],[x+7,y-17-r],[x+7,y-3+r],[x-3,y-8]],'#111111');poly([[x-2,y-11],[x+6,y-15-r],[x+6,y-5+r],[x-2,y-9]],s===2?'#ffffff':'#a8a8a0')})});
       /* 전선은 발전기로 간다 */
       put(42.7,()=>{box(42.8,.1,0,1,.6,9,K3('#c8541a','#a83a14','#6a240c'));const [u,v]=P(43.3,.72,5);pix(u-3,v-2,7,4,'#111111');const p=P(42.8,.4,4);for(let i=0;i<30;i++)pix(p[0]-i,p[1]-2-i*.42+Math.sin(i*.4)*1.5,1,1,'#111111');if(!still){const m=T$%1;g.globalAlpha=.4*(1-m);oval(u+8,v-8-m*14,2+m*4,2+m*2,'#8a8a86');g.globalAlpha=1}});
-      const X=46.2;for(let b=-7;b<16;b+=2){const [u,v]=P(X,b);pix(u,v-28,2,28,S.iron)}for(let q=0;q<224;q++){const [u,v]=P(X,-7+q*.1);for(let z=q%4;z<28;z+=4)pix(u,v-z,1,1,S.iron)}}
+      if(see(46.2,15))bake('mesh',sky$(s),()=>{const X=46.2;for(let b=-7;b<16;b+=2){const [u,v]=P(X,b);pix(u,v-28,2,28,S.iron)}for(let q=0;q<224;q++){const [u,v]=P(X,-7+q*.1);for(let z=q%4;z<28;z+=4)pix(u,v-z,1,1,S.iron)}})}
     /* 전구 줄 */
     {const c=s===2?'#111111':S.iron;for(let n=Math.floor(L/7);n<=Math.floor(R/7)+1;n++){const a=n*7+3.8,e=a+7;if(a<3||e>46)continue;if(a>L-7&&a<R){put(a-.4,()=>{ln(P(a,-.4,48),P(a,-.4),c,1)});put(6e4+n,()=>{const p=P(a,-.4,48),q=P(e,-.4,48);let o=p;for(let i=1;i<=14;i++){const k=i/14,m=[lerp(p[0],q[0],k),lerp(p[1],q[1],k)+Math.sin(k*Math.PI)*11];ln(o,m,c);o=m;if(i%2&&i<14){const l=dk||kk>.5&&i%4===1;oval(m[0],m[1]+3,2,2,l?['#ffd98a','#ff8a4a'][i%4>>1]:s===2?'#ffffff':'#a89a72')}}})}}ln(P(45,-.4,48),P(45,-.4),c)}
     /* 앞쪽에 세운 차와 개 */
@@ -1615,7 +1642,7 @@ function park(s,here,dt){
   [[20,60,20],[74,44,16],[120,66,22],[205,52,18],[262,70,24],[330,48,18]].forEach(([x,h,w],i)=>{const X=Math.round(x-ca*1.2+40),y=92-h,c=mix(S.sky,S.far,.35+i%2*.12);g.fillStyle=c;g.fillRect(X,y,w,h+60);g.fillStyle=sh(c,.12);g.fillRect(X+w-5,y,5,h+60);for(let r=0;r<h/7;r++)for(let q=0;q<3;q++){g.fillStyle=nt&&rnd(i*50+r*3+q)>.6?'#d8c48a':sh(c,.2);g.fillRect(X+3+q*5,y+4+r*7,2,3)}});
   outside(S,24,(L,R,see)=>{
     /* 풀밭과 뒤쪽 산울타리 */
-    floor$(L,R,-8,27,S.grass);{const top=mix(C.h,'#ffffff',snowing()?.6:.1);floor$(L,R,-8.6,-8,C.h);poly([P(L,-8.6,16),P(R,-8.6,16),P(R,-8,16),P(L,-8,16)],top);slab(L,R,-8,0,16,C.h);for(let a=Math.floor(L);a<R;a+=.5){const k=Math.round(a*2)*7,[u,v]=P(a+rnd(k)*.4,-8,2+rnd(k+1)*13);g.fillStyle=mix(C.h,'#ffffff',.1);g.fillRect(Math.round(u),Math.round(v),3,1)}}
+    bake('park',sky$(s),(L,R)=>{const see=()=>true;floor$(L,R,-8,27,S.grass);{const top=mix(C.h,'#ffffff',snowing()?.6:.1);floor$(L,R,-8.6,-8,C.h);poly([P(L,-8.6,16),P(R,-8.6,16),P(R,-8,16),P(L,-8,16)],top);slab(L,R,-8,0,16,C.h);for(let a=Math.floor(L);a<R;a+=.5){const k=Math.round(a*2)*7,[u,v]=P(a+rnd(k)*.4,-8,2+rnd(k+1)*13);g.fillStyle=mix(C.h,'#ffffff',.1);g.fillRect(Math.round(u),Math.round(v),3,1)}}
     for(let n=Math.floor(L);n<R;n++)for(let q=0;q<9;q++){const k=n*23+q*7,b=q<5?-7.5+rnd(k)*7:4.9+rnd(k)*8,[u,v]=P(n+rnd(k+2),b),x=Math.round(u),y=Math.round(v);if(q===0){oval(x,y,8+rnd(k+4)*9,3,mix(S.grass,C.e,.35));continue}g.fillStyle=mix(S.grass,q%3?'#000000':'#ffffff',q%3?.2:.12);g.fillRect(x,y-2,1,3);g.fillRect(x+2,y-1,1,2)}
     [[5.6,-6.2,1],[14.6,-6.8,2],[17,-6.4,3],[27.4,-6.6,4],[29,-3.6,5],[39.6,-5.4,6],[49.6,-5,7]].forEach(([a,b,k])=>{if(!see(a,5))return;const [u,v]=P(a,b),x=Math.round(u),y=Math.round(v);oval(x,y,12,5,sh(S.grass,.22));g.drawImage(tree$(k,sh(C.t,.05)),x-46,y-109)});
     /* 길 */
@@ -1624,6 +1651,7 @@ function park(s,here,dt){
     byway$(S,L,R,FRONT[24].a,path,mix(S.kerb,path,.3));floor$(20.85,23.15,2.75,4.5,path);
     if(see(31.6,9)){const k=s===2?'#ff8a3a':mix(S.grass,'#8fb04a',nt||s?.12:.32);floor$(25.6,37.8,5.9,13.6,sh(S.grass,.35));floor$(25.9,37.5,6.2,13.3,k);for(let i=0;i<6;i++)floor$(25.9+i*1.94,26.87+i*1.94,6.2,13.3,mix(k,'#ffffff',.05));floor$(23.15,25.9,9.4,10.4,path)}
     if(see(9.6,8)){for(const [a,b,w] of [[6.4,8.8,20],[13,9.6,18]]){const [u,v]=P(a,b);oval(u,v,w,Math.round(w*.4),mix(S.grass,'#5a4428',.5))}}
+    });
     /* 들어온 쪽: 큰길과 집들, 돌담 */
     if(L<4){floor$(L,3.6,-8.6,0,S.road);floor$(L,3.6,-6.4,-5,S.pave);const c=S.st[0];poly([P(3.6,-6.4,96),P(3.6,-9.5,96),P(3.6,-9.5),P(3.6,-6.4)],S.st[2]);slab(L,3.6,-6.4,0,96,c);poly([P(L,-6.4,96),P(3.6,-6.4,96),P(3.6,-7.2,105),P(L,-7.2,105)],S.slate);for(let z=8;z<96;z+=8)slab(L,3.6,-6.4,z,z+.8,sh(c,.14));for(let f=0;f<4;f++)for(let i=0;i<6;i++){const a=2.4-i*1.6,z=8+f*21;slab(a-.06,a+.76,-6.4,z-1,z+14,S.fr);slab(a,a+.7,-6.4,z,z+13,rnd(f*9+i)>(nt?.5:.86)?S.w2:S.w);slab(a+.32,a+.38,-6.4,z,z+13,S.fr);slab(a,a+.7,-6.4,z+6,z+7,S.fr)}
       const K=[S.sill,S.st[1],S.st[2]],o=hot==='parkout';[[L,PARKIN-1.3],[PARKIN+1.3,3.6]].forEach(([p,q])=>{if(q>p)box(p,-.35,0,q-p,.35,14,K);for(let a=Math.ceil(p*3)/3;a<q;a+=1/3){const [u,v]=P(a,-.17,14);g.fillStyle=S.iron;g.fillRect(Math.round(u),Math.round(v)-13,1,13)}slab(p,q,-.17,24,25,S.iron)});if(o)floor$(PARKIN-.95,PARKIN+.95,-.6,.3,'#ff5a00');gatepost(PARKIN-1.35,-.4,K);for(let i=0;i<6;i++){const [u,v]=P(PARKIN-.95+i*.05,-.2-i*.22);g.fillStyle=S.iron;g.fillRect(Math.round(u),Math.round(v)-22,1,22)}gatepost(PARKIN+.97,-.4,K);slab(PARKIN-.97,PARKIN+.97,-.2,37,38,S.iron)}
