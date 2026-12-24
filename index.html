@@ -146,7 +146,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px}
 /* ===== 갈아끼우는 곳 =====
    BGM: 기분 순서(멀쩡, 신남, 폭주, 멍). src에 mp3 파일 이름을 넣으면 합성음 대신 그 곡이 나온다. bpm은 미니미 춤 박자.
    GAMES: en은 영어판 이름. href를 넣으면 '준비 중' 대신 그 주소로 간다. */
-const BGM=[{src:'',bpm:92},{src:'',bpm:134},{src:'',bpm:142},{src:'',bpm:0}];
+const BGM=[{src:'',bpm:92},{src:'',bpm:142},{src:'',bpm:176},{src:'',bpm:0}];
 const GAMES=[{name:'HGXWCH',year:1999,href:''},{name:'10분 문명',en:'10 Minute Civilization',year:2026,href:''}];
 /* 글자는 전부 여기. 기본은 한국어 */
 const TEXT={
@@ -3234,6 +3234,8 @@ function build(){
   const dist=c.createWaveShaper(),cur=new Float32Array(2048);
   for(let i=0;i<2048;i++)cur[i]=Math.tanh((i/1023.5-1)*9);
   const fuzz=G(.42,wall);dist.curve=cur;dist.connect(fuzz);
+  /* 개버 킥: 한쪽으로 치우쳐 찌그러뜨리고 배음을 올린다 */
+  const gab=c.createWaveShaper(),gc=new Float32Array(2048),gh=c.createBiquadFilter(),gs=c.createBiquadFilter();for(let i=0;i<2048;i++){const v=i/1023.5-1;gc[i]=Math.tanh(v*16+.5)*.8+Math.sin(v*9)*.35-Math.tanh(.5)*.8}gab.curve=gc;gh.type='highpass';gh.frequency.value=48;gs.type='highshelf';gs.frequency.value=380;gs.gain.value=11;gab.connect(gh);gh.connect(gs);gs.connect(G(.17,wall));
   /* 찌그러진 기타 앰프 */
   const amp=c.createWaveShaper(),cab=c.createBiquadFilter(),cut=c.createBiquadFilter(),ac=new Float32Array(2048);for(let i=0;i<2048;i++)ac[i]=Math.tanh((i/1023.5-1)*5.5);amp.curve=ac;cab.type='lowpass';cab.frequency.value=3000;cab.Q.value=1.2;cut.type='highpass';cut.frequency.value=85;const amped=G(.38,club);amp.connect(cut);cut.connect(cab);cab.connect(amped);
   const delay=c.createDelay(1),fb=G(.45,delay);delay.delayTime.value=.34;delay.connect(fb);delay.connect(club);
@@ -3251,7 +3253,7 @@ function build(){
   const air=c.createBufferSource(),af=c.createBiquadFilter();air.buffer=nb;air.loop=true;af.type='lowpass';af.frequency.value=380;
   air.connect(af);af.connect(G(.12,pad));air.start();
   tapes.forEach(a=>{if(a)c.createMediaElementSource(a).connect(wall)}); /* 진짜 곡도 벽을 통과한다 */
-  return{c,G,fx,amp,amped,cave,fuzz,hiss,whine,wo,thin,room,pan,ts,bs,comp,wall,club,dist,delay,nb,pad,master,from:''};
+  return{c,G,fx,amp,amped,cave,fuzz,hiss,whine,wo,thin,room,pan,ts,bs,comp,wall,club,dist,gab,delay,nb,pad,master,from:''};
 }
 /* 사람이 틀어 놓은 음악은 그 장소의 소리다. 재생 버튼을 꺼도 회관, 밑바닥, 단지, 집, 고원, 부두, 공원에서는 난다 */
 const PLAYED=[4,11,15,16,18,21,24,26,27],heard=()=>music||fx$&&mood!==3&&PLAYED.includes(scene);
@@ -3284,7 +3286,7 @@ function play(s,t){
   if(den())return stereo.on?homely(s,t):0;
   if(airing())return STATION[RECORDS[cab$.i]].play(s,t);
   if(x>=4.6&&swim.cy>600&&s%8===0)tone('sine',46,t,.5*clamp((swim.cy-600)/500),.5,A.wall); /* 바닥에서 올라오는 박자 */
-  (x>=4.6?haze:gabAt(x)?stomp:warpAt(x)>.5?surge:murky)(s,t);
+  (x>=4.6?haze:gabAt(x)?riot:warpAt(x)>.5?stomp:murky)(s,t);
 }
 /* 집: 밤새 도는 테이프. 오르간 베이스와 건반 */
 function homely(s,t){
@@ -3307,17 +3309,7 @@ function murky(s,t){
   if(sec===1||sec===2)for(const [k,n,l] of HUMS[c])if(k===i){const f=lp(T,1500,900,q*l+.1,1),o=swell('square',hz(n+24),T,.075,.05,q*l+.12,f);o.connect(A.G(.02,A.delay));for(let z=1;z<=l*2;z++)o.detune.linearRampToValueAtTime((z%2?14:-14)-60*tipsy,T+q*z/2)}
   if(i===0&&c%4===0&&sec!==1)[0,7,12].forEach(m=>tone('sawtooth',hz(root+m+12),T,.05,q*26,A.amp));
 }
-/* 신남: 메아리치는 코드 밑으로 킥이 올라온다 */
-function surge(s,t){
-  const i=s%16,b=s>>4,c=b%8,sec=(b>>3)%4,q=60/bpm()/4,root=[-4,-4,3,3,-2,-2,0,0][c],ch=c>5?[0,3,7,14]:[0,4,7,14],go$=!(sec===0&&c<4||sec===3&&c>5),lift=sec===0?.5+c/14:1;
-  if([0,3,6,10,13].includes(i))ch.forEach(m=>[-7,7].forEach(d=>{const o=tone('sawtooth',hz(root+24+m)*(1+d/1700),t,.052*(i?.8:1),.26,lp(t,(700+1500*lift)*(1+.3*Math.sin(s/61)),420,.26,1.5,A.delay));return o}));
-  if(i===0&&c%2===0)ch.slice(0,3).forEach(m=>swell('triangle',hz(root+24+m),t,.055,q*6,q*33,A.club));
-  if(go$){if(i%4===0||i===14&&c%4===3)thump(t,1,155);if(i%4)tone('sine',hz(root+12),t,i%4===2?.34:.2,q*1.1,A.club)}
-  if(sec&&i%4===2)noise(t,.17,.06,8000);if(sec&&go$&&i%2)noise(t,.05,.025,9500);if(sec>1&&go$&&(i===4||i===12))noise(t,.2,.14,1400);
-  if(c===7&&[10,12,13,15].includes(i)){const o=tone('sine',210-i*7,t,.45,.2,A.club);fall(o,210-i*7,80,t,.15,.2)}
-  if(sec>1&&[0,3,5,8,11,14].includes(i)&&rnd(c*5+i)>.25)tone('triangle',hz(root+48+ch[(i+c)%4]),t,.055,.22,A.delay);
-}
-/* 폭주: 굴러가는 베이스와 킥. 여덟 마디 비웠다가 한꺼번에 돌아온다 */
+/* 신남: 굴러가는 베이스와 킥. 여덟 마디 비웠다가 한꺼번에 돌아온다 */
 function stomp(s,t){
   const i=s%16,b=s>>4,c=b%8,sec=(b>>3)%4,q=60/bpm()/4,gap=sec===2,full=sec===3,root=[0,0,0,0,-4,-4,-2,-2][c],end=c===7&&i>11,ch=[[24,31,34,39],[24,31,34,38]][c>>1&1].map(m=>m+root);
   const say=(m,at,v,l)=>[[820,620,9],[1250,1900,7]].forEach(([f0,f1,k],n)=>tone('sawtooth',hz(m),at,v/(n+1),l,lp(at,f0,f1,l,k,A.delay))); /* 목소리 비슷한 것 */
@@ -3331,6 +3323,32 @@ function stomp(s,t){
   if(gap&&c<6&&i%8===6)say(root+36+[0,3,-2][c%3],t,.16,.3);
   if(gap&&c>3&&!end&&(c<6?i%4===0:c<7?i%2===0:true))noise(t,.1+c*.028,.07,1700),tone('triangle',185+c*8,t,.12+c*.02,.06,A.club);
   if(i===0&&c===0&&!gap)noise(t,.2,1.1,4200);
+}
+/* 폭주: 개버. 찌그러진 킥의 꼬리가 베이스다. 세 번째 여덟 마디는 브레이크만 남았다가 킥이 점점 빨라지고, 한 박 멎은 뒤 쏟아진다 */
+const RIFF=[[[0,12,3],[3,12,2],[6,15,3],[10,13,2],[12,12,3]],[[0,12,3],[3,12,2],[6,19,3],[10,18,2],[12,15,4]]];
+function gabber(t,f,v,len){ /* 킥: 떨어진 뒤에도 끝까지 눌려 있다 */
+  const o=A.c.createOscillator(),n=A.c.createGain(),e=n.gain;o.connect(n);n.connect(A.gab);o.detune.value=-60*tipsy;
+  if(flip()){e.setValueAtTime(.001,t);e.exponentialRampToValueAtTime(v,t+len)}else{e.setValueAtTime(v,t);e.setValueAtTime(v*.8,t+len*.55);e.linearRampToValueAtTime(0,t+len)}
+  o.frequency.setValueAtTime(f*6,t);if(flip()){o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*6,t+len)}else{o.frequency.exponentialRampToValueAtTime(f*1.7,t+.022);o.frequency.exponentialRampToValueAtTime(f,t+.075)}
+  o.start(t);o.stop(t+len+.02);noise(t,.22*v,.018,2500)}
+function wail(m,t,v,l){ /* 후버: 밑에서 휘어 올라와 끝에서 처진다 */
+  const f=lp(t,3400,1500,l,3);f.connect(A.G(.2,A.delay));
+  [[-17,1,1],[0,1,1],[16,1,1],[5,.5,1.3]].forEach(([d,k,g$])=>{const w=hz(m)*k,o=tone(k<1?'square':'sawtooth',w*.72,t,v*g$,l*1.5,f);o.detune.value+=d;o.frequency.exponentialRampToValueAtTime(w,t+.05);o.frequency.setValueAtTime(w,t+l*.8);o.frequency.exponentialRampToValueAtTime(w*.84,t+l*1.5)})}
+function riot(s,t){
+  const i=s%16,b=s>>4,c=b%8,sec=(b>>3)%4,q=60/bpm()/4,root=[0,0,0,0,3,3,-2,-2][c],f=hz(root),brk=sec===2,full=sec===3,stop=c===7&&i>11&&(brk||full);
+  if(stop){if(i===12)noise(t,.2,.5,1200,A.delay);return}
+  if(!brk){
+    if(i%4===0)gabber(t,f,.95,q*3.5);
+    else if(c%4===3&&(full?i>8&&i%2===0:i===14))gabber(t,f*1.5,.8,q*1.7);
+    if(i%4===2){noise(t,.3,.09,7000);tone('sawtooth',hz(root+12),t,.16,q*1.7,lp(t,1300,300,q*1.6,6))}
+    if(i%8===4&&(sec||c>3)){noise(t,.42,.13,1700);noise(t+.012,.18,.1,2600)}
+  }else if(c>3){const n=c<6?4:c<7?2:1;if(i%n===0)gabber(t,f*(1+(c-4)*.12+(c===7?i*.03:0)),.5+(c-4)*.12,q*Math.min(n,3.4)*.85)}
+  /* 잘게 썬 북 */
+  if(brk||full){if([4,12].includes(i)||i===15&&c%2)noise(t,.32,.12,1500),tone('triangle',210,t,.22,.08,A.club);if([7,9,14].includes(i))noise(t,.11,.05,2400);if(i%2===0)noise(t,.1,.035,8200);if(brk&&c<4&&[0,2,10,11].includes(i))thump(t,.8,170)}
+  if(sec===1||full||brk&&c>1)for(const [k,m,l] of RIFF[c&1])if(k===i&&!(brk&&k>7))wail(root+m+12,t,brk?.075:.13,q*l);
+  if(sec===0&&c%4===3&&i===8)wail(root+31,t,.09,q*6);
+  if(full&&c%2&&[2,5,8,11].includes(i))[24,27,31].forEach(m=>tone('sawtooth',hz(root+m+12),t,.08,.1,lp(t,3600,1200,.1,2,A.delay)));
+  if(brk&&c===0&&i===0)[0,7,12,15].forEach(m=>swell('sawtooth',hz(root+m+12),t,.07,q*4,q*60,lp(t,400,2200,q*58,2)));
 }
 /* 멍: 미끄러지는 기타 */
 function haze(s,t){
